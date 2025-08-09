@@ -1,0 +1,26 @@
+# Executable
+minishell
+
+# Libft library
+libft/libft.a
+libft/*.o
+
+# macOS specific
+.DS_Store
+
+# Vim files
+*.swp
+*.swo
+
+# Temporary files
+*~
+*.tmp
+
+# Debug files
+*.dSYM/
+
+# VS Code
+.vscode/
+
+# IDE files
+*.idea/
