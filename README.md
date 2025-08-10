@@ -63,7 +63,7 @@ make help   # Show available targets
 - Readline library integration (prepared)
 - Basic error handling system (prepared)
 
-### Next Phases
+### Next Phases TBD?
 
 🔲 **Phase 2: Basic Shell Loop with Readline**
 🔲 **Phase 3: Lexer and Parser Implementation**
