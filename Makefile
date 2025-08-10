@@ -6,7 +6,7 @@
 #    By: olreshet <marvin@42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#              #
-#    Updated: 2025/08/09 20:23:40 by olreshet         ###   ########.fr        #
+#    Updated: 2025/08/10 20:31:10 by olreshet         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -15,40 +15,101 @@ NAME = minishell
 
 # Directories
 SRC_DIR = src
-INCLUDE_DIR = include
+INCLUDE_DIR = includes
 LIBFT_DIR = libft
+OBJ_DIR = obj
 
-# Source files
-SRCS = $(SRC_DIR)/main.c
+# Source files organized by modules
+MAIN_SRCS = $(SRC_DIR)/main/main.c
+
+PARSER_SRCS = $(SRC_DIR)/parser/lexer.c \
+              $(SRC_DIR)/parser/parser.c \
+              $(SRC_DIR)/parser/expand/expand.c
+
+EXEC_SRCS = $(SRC_DIR)/execution/exec.c \
+            $(SRC_DIR)/execution/pipes.c \
+            $(SRC_DIR)/execution/redirections.c
+
+BUILTIN_SRCS = $(SRC_DIR)/builtins/cd.c \
+               $(SRC_DIR)/builtins/echo.c \
+               $(SRC_DIR)/builtins/exit.c \
+               $(SRC_DIR)/builtins/env.c \
+               $(SRC_DIR)/builtins/export.c \
+               $(SRC_DIR)/builtins/unset.c \
+               $(SRC_DIR)/builtins/pwd.c
+
+UTILS_SRCS = $(SRC_DIR)/utils/signals.c \
+             $(SRC_DIR)/utils/env_utils.c \
+             $(SRC_DIR)/utils/error.c
+
+# All source files
+SRCS = $(MAIN_SRCS) $(PARSER_SRCS) $(EXEC_SRCS) $(BUILTIN_SRCS) $(UTILS_SRCS)
+
+# Object files
+OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 # Compiler and flags
 CC = cc
-CFLAGS = -Wall -Wextra -Werror
+CFLAGS = -Wall -Wextra -Werror -g
 INCLUDES = -I$(INCLUDE_DIR) -I$(LIBFT_DIR)
-LIBS = -L$(LIBFT_DIR) -lft
+LIBS = -L$(LIBFT_DIR) -lft -lreadline
+
+# Colors for output
+GREEN = \033[0;32m
+RED = \033[0;31m
+RESET = \033[0m
 
 # Default target
 all: $(NAME)
 
+# Create object directory
+$(OBJ_DIR):
+	@mkdir -p $(OBJ_DIR)
+	@mkdir -p $(OBJ_DIR)/main
+	@mkdir -p $(OBJ_DIR)/parser
+	@mkdir -p $(OBJ_DIR)/parser/expand
+	@mkdir -p $(OBJ_DIR)/execution
+	@mkdir -p $(OBJ_DIR)/builtins
+	@mkdir -p $(OBJ_DIR)/utils
+
+# Compile object files
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
+	@echo "Compiling $<..."
+	@$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
 # Compile libft
 $(LIBFT_DIR)/libft.a:
+	@echo "$(GREEN)Building libft...$(RESET)"
 	@$(MAKE) -C $(LIBFT_DIR)
 
 # Link the program
-$(NAME): $(LIBFT_DIR)/libft.a $(SRCS)
-	@$(CC) $(CFLAGS) $(INCLUDES) $(SRCS) $(LIBS) -o $(NAME)
-	@echo "$(NAME) compiled successfully!"
+$(NAME): $(LIBFT_DIR)/libft.a $(OBJS)
+	@echo "$(GREEN)Linking $(NAME)...$(RESET)"
+	@$(CC) $(CFLAGS) $(OBJS) $(LIBS) -o $(NAME)
+	@echo "$(GREEN)$(NAME) compiled successfully!$(RESET)"
 
-# Clean libft
+# Clean object files
 clean:
+	@echo "$(RED)Cleaning object files...$(RESET)"
+	@rm -rf $(OBJ_DIR)
 	@$(MAKE) -C $(LIBFT_DIR) clean
 
 # Clean everything
 fclean: clean
+	@echo "$(RED)Cleaning executable...$(RESET)"
 	@rm -f $(NAME)
 	@$(MAKE) -C $(LIBFT_DIR) fclean
 
 # Rebuild everything
 re: fclean all
 
-.PHONY: all clean fclean re
+# Show help
+help:
+	@echo "Available targets:"
+	@echo "  all     - Build the program"
+	@echo "  clean   - Remove object files"
+	@echo "  fclean  - Remove object files and executable"
+	@echo "  re      - Rebuild everything"
+	@echo "  help    - Show this help"
+
+.PHONY: all clean fclean re help
