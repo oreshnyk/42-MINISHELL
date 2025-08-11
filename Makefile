@@ -24,7 +24,8 @@ MAIN_SRCS = $(SRC_DIR)/main/main.c
 
 PARSER_SRCS = $(SRC_DIR)/parser/lexer.c \
               $(SRC_DIR)/parser/parser.c \
-              $(SRC_DIR)/parser/expand/expand.c
+              $(SRC_DIR)/parser/expand/expand.c \
+              $(SRC_DIR)/parser/tokenizer.c
 
 EXEC_SRCS = $(SRC_DIR)/execution/exec.c \
             $(SRC_DIR)/execution/pipes.c \
