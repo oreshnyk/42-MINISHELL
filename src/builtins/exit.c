@@ -1,21 +1,20 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   minishell.h                                        :+:      :+:    :+:   */
+/*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/08/09 20:22:40 by olreshet         ###   ########.fr       */
+/*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
+/*   Updated: 2025/08/10 20:31:11 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef MINISHELL_H
-#define MINISHELL_H
+#include "../../includes/minishell.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include "../libft/libft.h"
+/*
+ * Built-in command: exit
+ * Exits the shell with optional exit code
+ */
 
-#endif
+// TODO: Implement exit builtin

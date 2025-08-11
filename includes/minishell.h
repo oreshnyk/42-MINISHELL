@@ -1,0 +1,68 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   minishell.h                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
+/*   Updated: 2025/08/10 20:31:11 by olreshet         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef MINISHELL_H
+#define MINISHELL_H
+
+/* Standard libraries */
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <signal.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <dirent.h>
+#include <termios.h>
+#include <readline/readline.h>
+#include <readline/history.h>
+
+/* Project libraries */
+#include "../libft/libft.h"
+
+/* Constants */
+#define PROMPT "minishell$ "
+
+/* Data structures */
+
+/* TODO: Add token structure for lexer */
+/* TODO: Add command structure for parser */
+/* TODO: Add environment variable structure */
+/* TODO: Add shell state structure */
+
+/* Function prototypes */
+
+/* Main */
+int main(int argc, char **argv, char **envp);
+
+/* Parser */
+/* TODO: Add lexer function prototypes */
+/* TODO: Add parser function prototypes */
+/* TODO: Add expansion function prototypes */
+
+/* Execution */
+/* TODO: Add execution function prototypes */
+/* TODO: Add pipe function prototypes */
+/* TODO: Add redirection function prototypes */
+
+/* Builtins */
+/* TODO: Add builtin function prototypes */
+
+/* Utils */
+/* TODO: Add utility function prototypes */
+/* TODO: Add signal handling prototypes */
+/* TODO: Add environment utilities prototypes */
+/* TODO: Add error handling prototypes */
+
+#endif

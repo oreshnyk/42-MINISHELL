@@ -6,11 +6,16 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/08/09 20:28:42 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/08/10 20:31:11 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../include/minishell.h"
+#include "../../includes/minishell.h"
+
+/*
+ * Main function: Entry point and shell loop
+ * Initializes shell, handles main loop, and cleanup
+ */
 
 int main(int argc, char **argv, char **envp)
 {
@@ -19,13 +24,23 @@ int main(int argc, char **argv, char **envp)
     (void)envp;
 
     ft_putendl_fd("Welcome to Minishell!", STDOUT_FILENO);
-    ft_putendl_fd("This is a basic minishell project structure.", STDOUT_FILENO);
-    ft_putendl_fd("Libft functions are working:", STDOUT_FILENO);
+    ft_putendl_fd("Phase 1: Infrastructure Setup Complete", STDOUT_FILENO);
+    ft_putendl_fd("Project structure created with organized folders:", STDOUT_FILENO);
+    ft_putendl_fd("- Parser (lexer, parser, expand)", STDOUT_FILENO);
+    ft_putendl_fd("- Execution (exec, pipes, redirections)", STDOUT_FILENO);
+    ft_putendl_fd("- Builtins (cd, echo, exit, env, export, unset, pwd)", STDOUT_FILENO);
+    ft_putendl_fd("- Utils (signals, env_utils, error)", STDOUT_FILENO);
 
-    // es solo para mirar si funcionan los del libft
-    ft_putstr_fd("String length of 'Hello': ", STDOUT_FILENO);
+    // Libft functionality test
+    ft_putstr_fd("Libft test - String length of 'Hello': ", STDOUT_FILENO);
     ft_putnbr_fd(ft_strlen("Hello"), STDOUT_FILENO);
     ft_putchar_fd('\n', STDOUT_FILENO);
+
+    // TODO: Initialize shell environment
+    // TODO: Set up signal handlers
+    // TODO: Main shell loop with readline
+    // TODO: Parse and execute commands
+    // TODO: Cleanup and exit
 
     return (0);
 }
