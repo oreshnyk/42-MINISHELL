@@ -23,8 +23,10 @@ int main(int argc, char **argv, char **envp)
     (void)argv;
     (void)envp;
 
+    char *input;
+
     ft_putendl_fd("Welcome to Minishell!", STDOUT_FILENO);
-    ft_putendl_fd("Phase 1: Infrastructure Setup Complete", STDOUT_FILENO);
+    /* ft_putendl_fd("Phase 1: Infrastructure Setup Complete", STDOUT_FILENO);
     ft_putendl_fd("Project structure created with organized folders:", STDOUT_FILENO);
     ft_putendl_fd("- Parser (lexer, parser, expand)", STDOUT_FILENO);
     ft_putendl_fd("- Execution (exec, pipes, redirections)", STDOUT_FILENO);
@@ -34,11 +36,25 @@ int main(int argc, char **argv, char **envp)
     // Libft functionality test
     ft_putstr_fd("Libft test - String length of 'Hello': ", STDOUT_FILENO);
     ft_putnbr_fd(ft_strlen("Hello"), STDOUT_FILENO);
-    ft_putchar_fd('\n', STDOUT_FILENO);
+    ft_putchar_fd('\n', STDOUT_FILENO); */
 
     // TODO: Initialize shell environment
     // TODO: Set up signal handlers
     // TODO: Main shell loop with readline
+    while (1)
+    {
+        input = readline(PROMPT);
+        if (!input)
+        {
+            ft_putendl_fd("exit", STDOUT_FILENO);
+            break;
+        }
+        if (*input)
+            add_history(input);
+        ft_putstr_fd("You entered: ", STDOUT_FILENO);
+        ft_putendl_fd(input, STDOUT_FILENO);
+        free(input);
+    }
     // TODO: Parse and execute commands
     // TODO: Cleanup and exit
 
