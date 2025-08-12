@@ -53,22 +53,96 @@ make re     # Rebuild everything
 make help   # Show available targets
 ```
 
-### Features (Phase 1 Complete)
+### ROADMAP (TBD)
 
-✅ **Infrastructure Setup**
-- Modular project structure
-- Organized source files by functionality
-- Updated Makefile with proper dependencies
-- Integration with libft
-- Readline library integration (prepared)
-- Basic error handling system (prepared)
+# 🧱 INFRAESTRUCTURA (setup inicial)
+**Etiquetas:** `infra`, `setup`
 
-### Next Phases TBD?
+- [ ] Crear estructura de carpetas (`src`, `include`, `libft`, etc.)
+- [ ] Crear Makefile con reglas requeridas (`all`, `clean`, `fclean`, `re`, `bonus`)
+- [ ] Integrar **libft** con su propio Makefile en `/libft`
+- [ ] Configurar **readline** e input interactivo básico (mostrar prompt)
+- [ ] Configurar manejo de errores y logs
+- [ ] Crear documento interno de convenciones (nombres de funciones, estructuras, comentarios)
 
-🔲 **Phase 2: Basic Shell Loop with Readline**
-🔲 **Phase 3: Lexer and Parser Implementation**
-🔲 **Phase 4: Built-in Commands**
-🔲 **Phase 5: Command Execution**
-🔲 **Phase 6: Pipes and Redirections**
-🔲 **Phase 7: Signal Handling**
-🔲 **Phase 8: Variable Expansion**                  
+---
+
+# 🧠 PARSER
+**Etiquetas:** `parser`, `core`
+
+- [ ] Implementar **tokenizer** (manejar espacios, comillas simples y dobles)
+- [ ] Implementar **parser** para comandos simples y múltiples
+- [ ] Detectar errores de sintaxis (pipes mal cerrados, redirecciones incompletas)
+- [ ] Construcción de estructura de comandos (`t_command`, por ejemplo)
+- [ ] Implementar soporte para múltiples comandos conectados por `|`
+- [ ] Manejar redirecciones `<`, `>`, `>>`, `<<` en el parser
+- [ ] Detectar y separar **built-ins** de comandos externos
+
+---
+
+# ⚙️ EJECUCIÓN DE COMANDOS
+**Etiquetas:** `exec`, `builtin`, `core`
+
+- [ ] Ejecutar comandos externos usando `execve` con `$PATH`
+- [ ] Implementar built-in: `echo` con opción `-n`
+- [ ] Implementar built-in: `cd` con rutas relativas y absolutas
+- [ ] Implementar built-in: `pwd`
+- [ ] Implementar built-in: `export`
+- [ ] Implementar built-in: `unset`
+- [ ] Implementar built-in: `env`
+- [ ] Implementar built-in: `exit`
+
+---
+
+# 🔁 REDIRECCIONES Y PIPES
+**Etiquetas:** `redirections`, `pipes`, `core`
+
+- [ ] Implementar redirección de entrada (`<`)
+- [ ] Implementar redirección de salida (`>`)
+- [ ] Implementar redirección en modo append (`>>`)
+- [ ] Implementar **heredoc** (`<<`)
+- [ ] Implementar ejecución con pipes (`|`) entre múltiples comandos
+
+---
+
+# 💲 EXPANSIÓN DE VARIABLES
+**Etiquetas:** `expansion`, `env`
+
+- [ ] Implementar expansión de variables de entorno (`$VAR`)
+- [ ] Implementar expansión de `$?` (estado de último comando)
+- [ ] Manejar variables dentro de comillas dobles correctamente
+- [ ] Evitar expansión dentro de comillas simples
+
+---
+
+# 🔔 MANEJO DE SEÑALES
+**Etiquetas:** `signals`, `input`
+
+- [ ] Manejar **Ctrl-C** para cancelar entrada y mostrar nueva línea
+- [ ] Manejar **Ctrl-D** para salir del minishell
+- [ ] Manejar **Ctrl-\\** para que no tenga efecto
+- [ ] Usar una sola variable global (solo número de señal recibida)
+- [ ] Configurar `sigaction` y `signal` según sea necesario
+
+---
+
+# 🧪 TESTING Y VALIDACIÓN
+**Etiquetas:** `testing`, `debug`, `review`
+
+- [ ] Crear script de pruebas (`test.sh`) con comandos comunes
+- [ ] Verificar comportamiento frente a entradas inválidas
+- [ ] Ejecutar con **valgrind** para revisar leaks
+- [ ] Asegurar que no hay segfaults, double free, etc.
+- [ ] Comparar resultados con **bash** para cada funcionalidad
+- [ ] Validar comportamiento con redirecciones múltiples
+- [ ] Validar que pipes funcionan en cadena
+
+---
+
+# 🧼 MANTENIMIENTO Y NORMINETTE
+**Etiquetas:** `style`, `norm`
+
+- [ ] Asegurar cumplimiento de **Norminette** en todos los `.c` y `.h`
+- [ ] Dividir código en funciones limpias y reutilizables
+- [ ] Eliminar funciones no utilizadas o debugging
+- [ ] Documentar funciones clave (`///`, comentarios)
