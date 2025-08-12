@@ -83,14 +83,14 @@ t_token	**tokenize(char *input);
 /* TODO: Add signal handling prototypes */
 /* TODO: Add environment utilities prototypes */
 /* TODO: Add error handling prototypes */
-void print_error(char *msg);
-void print_errno_error(char *msg);
-void print_syntax_error(char *msg);
-void print_cmd_not_found(char *cmd);
-void print_permission_denied(char *cmd);
-void print_invalid_args(char *cmd);
+void print_error(const char *msg);
+void print_errno_error(const char *msg);
+void print_syntax_error(const char *msg);
+void print_cmd_not_found(const char *cmd);
+void print_permission_denied(const char *cmd);
+void print_invalid_args(const char *cmd);
 void print_memory_error(void);
 
-void log_event(char *msg);
+void log_event(const char *msg);
 
 #endif
