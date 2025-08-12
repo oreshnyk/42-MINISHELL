@@ -1,0 +1,102 @@
+#include "../../includes/minishell.h"
+
+/*
+ * Counts the number of tokens in the input string,
+ * handling spaces and quotes.
+ */
+static int	count_tokens(char *input)
+{
+	int count = 0;
+	int i = 0;
+	while (input[i])
+	{
+		while (input[i] && input[i] == ' ')
+			i++;
+		if (!input[i])
+			break;
+		if (input[i] == '\'' || input[i] == '"')
+		{
+			char quote = input[i++];
+			while (input[i] && input[i] != quote)
+				i++;
+			if (input[i])
+				i++;
+		}
+		else
+		{
+			while (input[i] && input[i] != ' ' && input[i] != '\'' && input[i] != '"' && input[i] != '|')
+				i++;
+			if (input[i] == '|')
+				i++;
+		}
+		count++;
+	}
+	return count;
+}
+
+/*
+ * Extracts a single token from the input string,
+ * handling quotes, spaces, and pipes.
+ */
+static t_token	*get_token(char *input, int *i)
+{
+	int start = *i;
+	int len = 0;
+	t_token *token = malloc(sizeof(t_token));
+	if (!token)
+		return NULL;
+
+	if (input[*i] == '|')
+	{
+		token->str = ft_substr(input, *i, 1);
+		token->type = TK_PIPE;
+		(*i)++;
+	}
+	else if (input[*i] == '\'' || input[*i] == '"')
+	{
+		char quote = input[(*i)++];
+		start = *i;
+		while (input[*i] && input[*i] != quote)
+			(*i)++;
+		len = *i - start;
+		token->str = ft_substr(input, start, len);
+		token->type = (quote == '\'') ? TK_SINGLE_QUOTE : TK_DOUBLE_QUOTE;
+		if (input[*i])
+			(*i)++;
+	}
+	else
+	{
+		start = *i;
+		while (input[*i] && input[*i] != ' ' && input[*i] != '\'' && input[*i] != '"' && input[*i] != '|')
+			(*i)++;
+		len = *i - start;
+		token->str = ft_substr(input, start, len);
+		token->type = TK_WORD;
+	}
+	return token;
+}
+
+/*
+ * Splits the input string into tokens,
+ * respecting spaces, quotes, and pipes.
+ * Returns a NULL-terminated array of t_token pointers.
+ */
+t_token	**tokenize(char *input)
+{
+	int i = 0;
+	int t = 0;
+	int num_tokens = count_tokens(input);
+	t_token **tokens = malloc(sizeof(t_token *) * (num_tokens + 1));
+	if (!tokens)
+		return NULL;
+	while (input[i])
+	{
+		while (input[i] && input[i] == ' ')
+			i++;
+		if (!input[i])
+			break;
+		tokens[t++] = get_token(input, &i);
+	}
+	tokens[t] = NULL;
+	return tokens;
+}

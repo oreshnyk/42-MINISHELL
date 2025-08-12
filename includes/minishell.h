@@ -41,12 +41,31 @@
 /* TODO: Add environment variable structure */
 /* TODO: Add shell state structure */
 
+// Token structure for lexer
+typedef enum e_tkntype
+{
+	TK_WORD,
+	TK_PIPE,
+	TK_REDIRECT_IN,
+	TK_REDIRECT_OUT,
+	TK_SINGLE_QUOTE,
+	TK_DOUBLE_QUOTE,
+	// Add more types as needed
+}	t_tkntype;
+
+typedef struct s_token
+{
+	char		*str;
+	t_tkntype	type;
+}	t_token;
+
 /* Function prototypes */
 
 /* Main */
 int main(int argc, char **argv, char **envp);
 
 /* Parser */
+t_token	**tokenize(char *input);
 /* TODO: Add lexer function prototypes */
 /* TODO: Add parser function prototypes */
 /* TODO: Add expansion function prototypes */

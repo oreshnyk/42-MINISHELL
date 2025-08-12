@@ -1,6 +1,10 @@
 # Executable
 minishell
 
+# Object files and build artifacts
+obj/
+*.o
+
 # Libft library
 libft/libft.a
 libft/*.o
