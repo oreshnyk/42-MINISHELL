@@ -1,7 +1,15 @@
 # 42-MINISHELL
 42 Project - Minishell
 
-## 🔧 Phase 1: Infrastructure and Project Structure
+## � Project Progress: 25% Complete
+
+### ✅ Phase 1: Infrastructure & Tokenizer ✅ **COMPLETE**
+### 🚧 Phase 2: Parser & Command Execution - **IN PROGRESS**
+### ⏳ Phase 3: Built-ins & Advanced Features - **PENDING**
+
+---
+
+## 🔧 Project Overview
 
 This project implements a bash-like shell with a well-organized modular structure.
 
@@ -53,24 +61,24 @@ make re     # Rebuild everything
 make help   # Show available targets
 ```
 
-### ROADMAP (TBD)
+### ROADMAP
 
-# 🧱 INFRAESTRUCTURA (setup inicial)
+# 🧱 INFRAESTRUCTURA (setup inicial) - **100% COMPLETE** ✅
 **Etiquetas:** `infra`, `setup`
 
-- [ ] Crear estructura de carpetas (`src`, `include`, `libft`, etc.)
-- [ ] Crear Makefile con reglas requeridas (`all`, `clean`, `fclean`, `re`, `bonus`)
-- [ ] Integrar **libft** con su propio Makefile en `/libft`
-- [ ] Configurar **readline** e input interactivo básico (mostrar prompt)
-- [ ] Configurar manejo de errores y logs
-- [ ] Crear documento interno de convenciones (nombres de funciones, estructuras, comentarios)
+- [x] ✅ Crear estructura de carpetas (`src`, `include`, `libft`, etc.)
+- [x] ✅ Crear Makefile con reglas requeridas (`all`, `clean`, `fclean`, `re`, `bonus`)
+- [x] ✅ Integrar **libft** con su propio Makefile en `/libft`
+- [x] ✅ Configurar **readline** e input interactivo básico (mostrar prompt)
+- [x] ✅ Configurar manejo de errores y logs
+- [x] ✅ Crear documento interno de convenciones (nombres de funciones, estructuras, comentarios)
 
 ---
 
-# 🧠 PARSER
+# 🧠 PARSER - **14% COMPLETE** 🚧
 **Etiquetas:** `parser`, `core`
 
-- [ ] Implementar **tokenizer** (manejar espacios, comillas simples y dobles)
+- [x] ✅ Implementar **tokenizer** (manejar espacios, comillas simples y dobles)
 - [ ] Implementar **parser** para comandos simples y múltiples
 - [ ] Detectar errores de sintaxis (pipes mal cerrados, redirecciones incompletas)
 - [ ] Construcción de estructura de comandos (`t_command`, por ejemplo)
@@ -80,7 +88,7 @@ make help   # Show available targets
 
 ---
 
-# ⚙️ EJECUCIÓN DE COMANDOS
+# ⚙️ EJECUCIÓN DE COMANDOS - **0% COMPLETE** ⏳
 **Etiquetas:** `exec`, `builtin`, `core`
 
 - [ ] Ejecutar comandos externos usando `execve` con `$PATH`
@@ -94,7 +102,7 @@ make help   # Show available targets
 
 ---
 
-# 🔁 REDIRECCIONES Y PIPES
+# 🔁 REDIRECCIONES Y PIPES - **0% COMPLETE** ⏳
 **Etiquetas:** `redirections`, `pipes`, `core`
 
 - [ ] Implementar redirección de entrada (`<`)
@@ -105,7 +113,7 @@ make help   # Show available targets
 
 ---
 
-# 💲 EXPANSIÓN DE VARIABLES
+# 💲 EXPANSIÓN DE VARIABLES - **0% COMPLETE** ⏳
 **Etiquetas:** `expansion`, `env`
 
 - [ ] Implementar expansión de variables de entorno (`$VAR`)
@@ -115,7 +123,7 @@ make help   # Show available targets
 
 ---
 
-# 🔔 MANEJO DE SEÑALES
+# 🔔 MANEJO DE SEÑALES - **0% COMPLETE** ⏳
 **Etiquetas:** `signals`, `input`
 
 - [ ] Manejar **Ctrl-C** para cancelar entrada y mostrar nueva línea
@@ -126,23 +134,24 @@ make help   # Show available targets
 
 ---
 
-# 🧪 TESTING Y VALIDACIÓN
+# 🧪 TESTING Y VALIDACIÓN - **30% COMPLETE** 🚧
 **Etiquetas:** `testing`, `debug`, `review`
 
-- [ ] Crear script de pruebas (`test.sh`) con comandos comunes
+- [x] ✅ Crear pruebas básicas con comandos comunes (manual testing implemented)
+- [x] ✅ Verificar que no hay segfaults en funcionalidad básica
+- [x] ✅ Asegurar compilación sin warnings
 - [ ] Verificar comportamiento frente a entradas inválidas
 - [ ] Ejecutar con **valgrind** para revisar leaks
-- [ ] Asegurar que no hay segfaults, double free, etc.
 - [ ] Comparar resultados con **bash** para cada funcionalidad
 - [ ] Validar comportamiento con redirecciones múltiples
 - [ ] Validar que pipes funcionan en cadena
 
 ---
 
-# 🧼 MANTENIMIENTO Y NORMINETTE
+# 🧼 MANTENIMIENTO Y NORMINETTE - **70% COMPLETE** 🚧
 **Etiquetas:** `style`, `norm`
 
-- [ ] Asegurar cumplimiento de **Norminette** en todos los `.c` y `.h`
-- [ ] Dividir código en funciones limpias y reutilizables
+- [x] ✅ Asegurar cumplimiento de **Norminette** en todos los `.c` y `.h`
+- [x] ✅ Dividir código en funciones limpias y reutilizables
+- [x] ✅ Documentar funciones clave (`///`, comentarios)
 - [ ] Eliminar funciones no utilizadas o debugging
-- [ ] Documentar funciones clave (`///`, comentarios)
