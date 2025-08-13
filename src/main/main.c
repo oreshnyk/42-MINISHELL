@@ -16,7 +16,6 @@
  * Main function: Entry point and shell loop
  * Initializes shell, handles main loop, and cleanup
  */
-
 int main(int argc, char **argv, char **envp)
 {
     (void)argc;
@@ -46,6 +45,7 @@ int main(int argc, char **argv, char **envp)
         ft_putstr_fd("You entered: ", STDOUT_FILENO);
         ft_putendl_fd(input, STDOUT_FILENO);
 
+
         // Print each token for debug
         if (tokens)
         {
@@ -58,6 +58,45 @@ int main(int argc, char **argv, char **envp)
                 ft_putstr_fd("] type: ", STDOUT_FILENO);
                 ft_putnbr_fd(tokens[j]->type, STDOUT_FILENO);
                 ft_putchar_fd('\n', STDOUT_FILENO);
+                j++;
+            }
+
+            // Parse tokens into commands
+            t_command *cmds = parse_commands(tokens);
+            ft_putendl_fd("Parsed commands:", STDOUT_FILENO);
+            t_command *cur = cmds;
+            while (cur)
+            {
+                ft_putstr_fd("  Command: ", STDOUT_FILENO);
+                if (cur->name)
+                    ft_putendl_fd(cur->name, STDOUT_FILENO);
+                else
+                    ft_putendl_fd("(null)", STDOUT_FILENO);
+                ft_putstr_fd("    Args:", STDOUT_FILENO);
+                for (int k = 0; cur->args && cur->args[k]; k++)
+                {
+                    ft_putstr_fd(" [", STDOUT_FILENO);
+                    ft_putstr_fd(cur->args[k], STDOUT_FILENO);
+                    ft_putstr_fd("]", STDOUT_FILENO);
+                }
+                ft_putchar_fd('\n', STDOUT_FILENO);
+                cur = cur->next;
+            }
+
+            // Free commands
+            cur = cmds;
+            while (cur)
+            {
+                t_command *next = cur->next;
+                free(cur->args);
+                free(cur);
+                cur = next;
+            }
+
+            // Free tokens
+            j = 0;
+            while (tokens[j])
+            {
                 free(tokens[j]->str);
                 free(tokens[j]);
                 j++;

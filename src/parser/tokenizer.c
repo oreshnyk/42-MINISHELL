@@ -60,7 +60,10 @@ static t_token	*get_token(char *input, int *i)
 			(*i)++;
 		len = *i - start;
 		token->str = ft_substr(input, start, len);
-		token->type = (quote == '\'') ? TK_SINGLE_QUOTE : TK_DOUBLE_QUOTE;
+		if (quote == '\'')
+			token->type = TK_SINGLE_QUOTE;
+		else
+			token->type = TK_DOUBLE_QUOTE;
 		if (input[*i])
 			(*i)++;
 	}

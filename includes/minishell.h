@@ -37,7 +37,15 @@
 /* Data structures */
 
 /* TODO: Add token structure for lexer */
-/* TODO: Add command structure for parser */
+
+// Command structure for parser
+typedef struct s_command
+{
+	char            *name;      // Command name (e.g., "ls")
+	char            **args;     // Arguments (args[0] = name)
+	int             argc;       // Number of arguments
+	struct s_command *next;     // Next command (for pipes)
+}   t_command;
 /* TODO: Add environment variable structure */
 /* TODO: Add shell state structure */
 
@@ -66,8 +74,12 @@ int main(int argc, char **argv, char **envp);
 
 /* Parser */
 t_token	**tokenize(char *input);
+// Parses tokens into a linked list of commands
+t_command *parse_commands(t_token **tokens);
+
 /* TODO: Add lexer function prototypes */
 /* TODO: Add parser function prototypes */
+
 /* TODO: Add expansion function prototypes */
 
 /* Execution */
