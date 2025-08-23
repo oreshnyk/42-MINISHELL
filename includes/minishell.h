@@ -43,6 +43,11 @@ typedef struct s_command
 	char *name;				// Command name (e.g., "ls")
 	char **args;			// Arguments (args[0] = name)
 	int argc;				// Number of arguments
+	char *infile;			// For < or <<
+	char *outfile;			// For > or >>
+	bool append;			// true if >> (append output), false if > (truncate output)
+	bool heredoc;			// true if << (heredoc: read input until delimiter), false otherwise
+	bool is_builtin;		// true if builtin, false if external (optional)
 	struct s_command *next; // Next command (for pipes)
 } t_command;
 
