@@ -13,7 +13,7 @@
 #include "../../includes/minishell.h"
 
 /*
- * Error handling and logging
+ * Prints Error handling and logging
  * Manages error messages and logging for the shell
  */
 

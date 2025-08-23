@@ -25,6 +25,7 @@ MAIN_SRCS = $(SRC_DIR)/main/main.c
 PARSER_SRCS = $(SRC_DIR)/parser/lexer.c \
               $(SRC_DIR)/parser/parser.c \
               $(SRC_DIR)/parser/expand/expand.c \
+              $(SRC_DIR)/parser/check_syntax.c \
               $(SRC_DIR)/parser/tokenizer.c
 
 EXEC_SRCS = $(SRC_DIR)/execution/exec.c \
@@ -41,7 +42,7 @@ BUILTIN_SRCS = $(SRC_DIR)/builtins/cd.c \
 
 UTILS_SRCS = $(SRC_DIR)/utils/signals.c \
              $(SRC_DIR)/utils/env_utils.c \
-             $(SRC_DIR)/utils/error.c
+             $(SRC_DIR)/utils/print_log_error.c
 
 # All source files
 SRCS = $(MAIN_SRCS) $(PARSER_SRCS) $(EXEC_SRCS) $(BUILTIN_SRCS) $(UTILS_SRCS)
