@@ -16,6 +16,72 @@
  * Main function: Entry point and shell loop
  * Initializes shell, handles main loop, and cleanup
  */
+
+// Debug function to print command info (for development only)
+static void debug_print_commands(t_command *cmds)
+{
+    t_command *cur = cmds;
+    ft_putendl_fd("Parsed commands:", STDOUT_FILENO);
+    while (cur)
+    {
+        ft_putstr_fd("  Command: ", STDOUT_FILENO);
+        if (cur->name)
+            ft_putendl_fd(cur->name, STDOUT_FILENO);
+        else
+            ft_putendl_fd("(null)", STDOUT_FILENO);
+        ft_putstr_fd("    Args:", STDOUT_FILENO);
+        int k = 0;
+        while (cur->args && cur->args[k])
+        {
+            ft_putstr_fd(" [", STDOUT_FILENO);
+            ft_putstr_fd(cur->args[k], STDOUT_FILENO);
+            ft_putstr_fd("]", STDOUT_FILENO);
+            k++;
+        }
+        ft_putchar_fd('\n', STDOUT_FILENO);
+
+        if (cur->infile)
+        {
+            ft_putstr_fd("    Infile: ", STDOUT_FILENO);
+            ft_putendl_fd(cur->infile, STDOUT_FILENO);
+        }
+        if (cur->outfile)
+        {
+            ft_putstr_fd("    Outfile: ", STDOUT_FILENO);
+            ft_putendl_fd(cur->outfile, STDOUT_FILENO);
+            ft_putstr_fd("    Append: ", STDOUT_FILENO);
+            ft_putnbr_fd(cur->append, STDOUT_FILENO);
+            ft_putchar_fd('\n', STDOUT_FILENO);
+        }
+        if (cur->heredoc)
+            ft_putendl_fd("    Heredoc: true", STDOUT_FILENO);
+        if (cur->is_builtin)
+            ft_putendl_fd("    Builtin: true", STDOUT_FILENO);
+        else
+            ft_putendl_fd("    Builtin: false", STDOUT_FILENO);
+
+        cur = cur->next;
+    }
+}
+
+// Debug function to print input and tokens (for development only)
+static void debug_print_tokens(t_token **tokens, char *input)
+{
+    int j = 0;
+    ft_putstr_fd("You entered: ", STDOUT_FILENO);
+    ft_putendl_fd(input, STDOUT_FILENO);
+    ft_putendl_fd("Tokens:", STDOUT_FILENO);
+    while (tokens[j])
+    {
+        ft_putstr_fd("  [", STDOUT_FILENO);
+        ft_putstr_fd(tokens[j]->str, STDOUT_FILENO);
+        ft_putstr_fd("] type: ", STDOUT_FILENO);
+        ft_putnbr_fd(tokens[j]->type, STDOUT_FILENO);
+        ft_putchar_fd('\n', STDOUT_FILENO);
+        j++;
+    }
+}
+
 int main(int argc, char **argv, char **envp)
 {
     (void)argc;
@@ -42,68 +108,34 @@ int main(int argc, char **argv, char **envp)
             add_history(input);
         // Tokenizer usage
         tokens = tokenize(input);
-        ft_putstr_fd("You entered: ", STDOUT_FILENO);
-        ft_putendl_fd(input, STDOUT_FILENO);
-
-
-        // Print each token for debug
         if (tokens)
         {
-            int j = 0;
-            ft_putendl_fd("Tokens:", STDOUT_FILENO);
-            while (tokens[j])
-            {
-                ft_putstr_fd("  [", STDOUT_FILENO);
-                ft_putstr_fd(tokens[j]->str, STDOUT_FILENO);
-                ft_putstr_fd("] type: ", STDOUT_FILENO);
-                ft_putnbr_fd(tokens[j]->type, STDOUT_FILENO);
-                ft_putchar_fd('\n', STDOUT_FILENO);
-                j++;
-            }
+            debug_print_tokens(tokens, input); // Debug print tokens
 
-            // Parse tokens into commands
-            t_command *cmds = parse_commands(tokens);
-            ft_putendl_fd("Parsed commands:", STDOUT_FILENO);
-            t_command *cur = cmds;
-            while (cur)
+            // Syntax error protection
+            if (check_syntax_errors(tokens))
+                ft_putendl_fd("minishell: syntax error", STDERR_FILENO);
+            else
             {
-                ft_putstr_fd("  Command: ", STDOUT_FILENO);
-                if (cur->name)
-                    ft_putendl_fd(cur->name, STDOUT_FILENO);
-                else
-                    ft_putendl_fd("(null)", STDOUT_FILENO);
-                ft_putstr_fd("    Args:", STDOUT_FILENO);
-                for (int k = 0; cur->args && cur->args[k]; k++)
+                // Parse tokens into commands
+                t_command *cmds = parse_commands(tokens);
+                debug_print_commands(cmds); // Debug print commands
+
+                // Free commands
+                t_command *cur = cmds;
+                while (cur)
                 {
-                    ft_putstr_fd(" [", STDOUT_FILENO);
-                    ft_putstr_fd(cur->args[k], STDOUT_FILENO);
-                    ft_putstr_fd("]", STDOUT_FILENO);
+                    t_command *next = cur->next;
+                    free(cur->args);
+                    free(cur);
+                    cur = next;
                 }
-                ft_putchar_fd('\n', STDOUT_FILENO);
-                cur = cur->next;
             }
-
-            // Free commands
-            cur = cmds;
-            while (cur)
-            {
-                t_command *next = cur->next;
-                free(cur->args);
-                free(cur);
-                cur = next;
-            }
-
             // Free tokens
-            j = 0;
-            while (tokens[j])
-            {
-                free(tokens[j]->str);
-                free(tokens[j]);
-                j++;
-            }
-            free(tokens);
+            free_tokens(tokens);
         }
-
+        else
+            ft_putendl_fd("minishell: syntax error", STDERR_FILENO);
         free(input);
     }
     // TODO: Parse and execute commands

@@ -34,11 +34,24 @@ static t_command *create_command(void)
     }
     cmd->argc = 0;
     cmd->next = NULL;
+    cmd->infile = NULL;
+    cmd->outfile = NULL;
+    cmd->append = false;
+    cmd->heredoc = false;
+    cmd->is_builtin = false;
     return cmd;
 }
 
+// Simple helper to check if a command is a builtin
+static bool is_builtin_cmd(const char *name)
+{
+    if (!name)
+        return (false);
+    return (!strcmp(name, "cd") || !strcmp(name, "echo") || !strcmp(name, "pwd") || !strcmp(name, "export") || !strcmp(name, "unset") || !strcmp(name, "env") || !strcmp(name, "exit"));
+}
+
 /*
- * Fills a t_command with arguments from tokens until a pipe or end.
+ * Fills a t_command with arguments and redirections from tokens until a pipe or end.
  * Returns the next token index to process.
  */
 static int fill_command_args(t_command *cmd, t_token **tokens, int start)
@@ -46,9 +59,44 @@ static int fill_command_args(t_command *cmd, t_token **tokens, int start)
     int i = start;
     while (tokens[i] && tokens[i]->type != TK_PIPE)
     {
-        if (!cmd->name && (tokens[i]->type == TK_WORD || tokens[i]->type == TK_SINGLE_QUOTE || tokens[i]->type == TK_DOUBLE_QUOTE))
-            cmd->name = tokens[i]->str;
-        cmd->args[cmd->argc++] = tokens[i]->str;
+        if (tokens[i]->type == TK_WORD || tokens[i]->type == TK_SINGLE_QUOTE || tokens[i]->type == TK_DOUBLE_QUOTE)
+        {
+            if (!cmd->name)
+            {
+                cmd->name = tokens[i]->str;
+                cmd->is_builtin = is_builtin_cmd(cmd->name);
+            }
+            cmd->args[cmd->argc++] = tokens[i]->str;
+        }
+        else if (tokens[i]->type == TK_REDIRECT_IN)
+        {
+            if (tokens[i + 1] && tokens[i + 1]->type == TK_WORD)
+                cmd->infile = tokens[++i]->str;
+        }
+        else if (tokens[i]->type == TK_HEREDOC)
+        {
+            if (tokens[i + 1] && tokens[i + 1]->type == TK_WORD)
+            {
+                cmd->infile = tokens[++i]->str;
+                cmd->heredoc = true;
+            }
+        }
+        else if (tokens[i]->type == TK_REDIRECT_OUT)
+        {
+            if (tokens[i + 1] && tokens[i + 1]->type == TK_WORD)
+            {
+                cmd->outfile = tokens[++i]->str;
+                cmd->append = false;
+            }
+        }
+        else if (tokens[i]->type == TK_REDIRECT_APPEND)
+        {
+            if (tokens[i + 1] && tokens[i + 1]->type == TK_WORD)
+            {
+                cmd->outfile = tokens[++i]->str;
+                cmd->append = true;
+            }
+        }
         i++;
     }
     cmd->args[cmd->argc] = NULL;
