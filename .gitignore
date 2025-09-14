@@ -23,6 +23,24 @@ libft/*.o
 # Debug files
 *.dSYM/
 
+# Test files
+*test*.txt
+test_*
+*_test*
+comprehensive_test.sh
+*.test
+test/
+tests/
+*output*.txt
+*append*.txt
+*manual*.txt
+*final*.txt
+*mixed*.txt
+*pipe*.txt
+*heredoc*.txt
+*complex*.txt
+*repeated*.txt
+
 # VS Code
 .vscode/
 
