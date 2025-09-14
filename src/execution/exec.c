@@ -175,17 +175,17 @@ int execute_builtin(t_command *cmd)
     if (ft_strncmp(cmd->name, "echo", 5) == 0 && ft_strlen(cmd->name) == 4)
         return builtin_echo(cmd);
     else if (ft_strncmp(cmd->name, "cd", 3) == 0 && ft_strlen(cmd->name) == 2)
-        return (0); // TODO: Call cd builtin
+        return builtin_cd(cmd);
     else if (ft_strncmp(cmd->name, "pwd", 4) == 0 && ft_strlen(cmd->name) == 3)
-        return (0); // TODO: Call pwd builtin
+        return builtin_pwd(cmd);
     else if (ft_strncmp(cmd->name, "export", 7) == 0 && ft_strlen(cmd->name) == 6)
-        return (0); // TODO: Call export builtin
+        return builtin_export(cmd);
     else if (ft_strncmp(cmd->name, "unset", 6) == 0 && ft_strlen(cmd->name) == 5)
-        return (0); // TODO: Call unset builtin
+        return builtin_unset(cmd);
     else if (ft_strncmp(cmd->name, "env", 4) == 0 && ft_strlen(cmd->name) == 3)
-        return (0); // TODO: Call env builtin
+        return builtin_env(cmd);
     else if (ft_strncmp(cmd->name, "exit", 5) == 0 && ft_strlen(cmd->name) == 4)
-        return (0); // TODO: Call exit builtin
+        return builtin_exit(cmd);
 
     print_cmd_not_found(cmd->name);
     return (127);

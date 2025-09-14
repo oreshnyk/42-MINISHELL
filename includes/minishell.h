@@ -24,6 +24,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <dirent.h>
+#include <limits.h>
 #include <termios.h>
 #include <readline/readline.h>
 #include <readline/history.h>
@@ -99,6 +100,12 @@ int handle_heredoc(t_command *cmd);
 
 /* Builtins */
 int builtin_echo(t_command *cmd);
+int builtin_cd(t_command *cmd);
+int builtin_pwd(t_command *cmd);
+int builtin_export(t_command *cmd);
+int builtin_unset(t_command *cmd);
+int builtin_env(t_command *cmd);
+int builtin_exit(t_command *cmd);
 /* TODO: Add other builtin function prototypes */
 
 /* Utils */

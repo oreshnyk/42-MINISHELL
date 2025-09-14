@@ -15,6 +15,24 @@
 /*
  * Built-in command: env
  * Displays environment variables
+ * Usage: env
  */
 
-// TODO: Implement env builtin
+int builtin_env(t_command *cmd)
+{
+    extern char **environ;
+    int i = 0;
+    
+    // env command doesn't take arguments in basic implementation
+    // If arguments are provided, we ignore them (like bash does)
+    (void)cmd;
+    
+    // Print all environment variables
+    while (environ && environ[i])
+    {
+        ft_putendl_fd(environ[i], STDOUT_FILENO);
+        i++;
+    }
+    
+    return (0);
+}
