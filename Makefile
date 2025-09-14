@@ -6,7 +6,7 @@
 #    By: olreshet <marvin@42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#              #
-#    Updated: 2025/08/10 20:31:10 by olreshet         ###   ########.fr        #
+#    Updated: 2025/09/14 11:32:49 by olreshet         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -44,8 +44,10 @@ UTILS_SRCS = $(SRC_DIR)/utils/signals.c \
              $(SRC_DIR)/utils/env_utils.c \
              $(SRC_DIR)/utils/print_log_error.c
 
+EXPANSION_SRCS = $(SRC_DIR)/expansion/expansion.c
+
 # All source files
-SRCS = $(MAIN_SRCS) $(PARSER_SRCS) $(EXEC_SRCS) $(BUILTIN_SRCS) $(UTILS_SRCS)
+SRCS = $(MAIN_SRCS) $(PARSER_SRCS) $(EXEC_SRCS) $(BUILTIN_SRCS) $(UTILS_SRCS) $(EXPANSION_SRCS)
 
 # Object files
 OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
@@ -73,6 +75,7 @@ $(OBJ_DIR):
 	@mkdir -p $(OBJ_DIR)/execution
 	@mkdir -p $(OBJ_DIR)/builtins
 	@mkdir -p $(OBJ_DIR)/utils
+	@mkdir -p $(OBJ_DIR)/expansion
 
 # Compile object files
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)

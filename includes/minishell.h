@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 09:52:06 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -107,6 +107,14 @@ int builtin_unset(t_command *cmd);
 int builtin_env(t_command *cmd);
 int builtin_exit(t_command *cmd);
 /* TODO: Add other builtin function prototypes */
+
+/* Variable expansion */
+extern int g_last_exit_status;
+char *get_env_value(const char *var_name);
+char *get_exit_status_value(void);
+char *expand_token_variable(const char *str, t_tkntype type);
+char *expand_variables_in_arg(const char *arg);
+void expand_command_variables(t_command *cmd);
 
 /* Utils */
 /* TODO: Add signal handling prototypes */

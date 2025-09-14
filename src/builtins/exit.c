@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/08/10 20:31:11 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,14 +21,14 @@
 static int is_valid_number(const char *str)
 {
     int i = 0;
-    
+
     if (!str || !str[0])
         return (0);
-    
+
     // Allow leading + or - sign
     if (str[0] == '+' || str[0] == '-')
         i = 1;
-    
+
     // Check if rest are digits
     while (str[i])
     {
@@ -36,7 +36,7 @@ static int is_valid_number(const char *str)
             return (0);
         i++;
     }
-    
+
     // Must have at least one digit after optional sign
     return (i > (str[0] == '+' || str[0] == '-' ? 1 : 0));
 }
@@ -46,7 +46,7 @@ static int get_exit_code(const char *str)
     long long num;
     int sign = 1;
     int i = 0;
-    
+
     // Handle sign
     if (str[0] == '-')
     {
@@ -55,37 +55,37 @@ static int get_exit_code(const char *str)
     }
     else if (str[0] == '+')
         i = 1;
-    
+
     // Convert to number
     num = 0;
     while (str[i])
     {
         num = num * 10 + (str[i] - '0');
-        
+
         // Check for overflow
         if (num > 255)
             break;
         i++;
     }
-    
+
     num *= sign;
-    
+
     // Wrap to 0-255 range (bash behavior)
     while (num < 0)
         num += 256;
     while (num > 255)
         num -= 256;
-    
+
     return ((int)num);
 }
 
 int builtin_exit(t_command *cmd)
 {
     int exit_code = 0;
-    
+
     // Print "exit" message (like bash does)
     ft_putendl_fd("exit", STDERR_FILENO);
-    
+
     // Check arguments
     if (cmd->args[1])
     {
@@ -95,7 +95,7 @@ int builtin_exit(t_command *cmd)
             ft_putendl_fd("minishell: exit: too many arguments", STDERR_FILENO);
             return (1);
         }
-        
+
         // Validate the exit code argument
         if (!is_valid_number(cmd->args[1]))
         {
@@ -104,10 +104,10 @@ int builtin_exit(t_command *cmd)
             ft_putendl_fd(": numeric argument required", STDERR_FILENO);
             exit(2);
         }
-        
+
         exit_code = get_exit_code(cmd->args[1]);
     }
-    
+
     // Exit the shell
     exit(exit_code);
 }

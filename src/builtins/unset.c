@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/08/10 20:31:11 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,14 +21,14 @@
 static int is_valid_identifier(const char *name)
 {
     int i = 0;
-    
+
     if (!name || !name[0])
         return (0);
-    
+
     // First character must be letter or underscore
     if (!ft_isalpha(name[0]) && name[0] != '_')
         return (0);
-    
+
     // Subsequent characters must be alphanumeric or underscore
     i = 1;
     while (name[i])
@@ -37,7 +37,7 @@ static int is_valid_identifier(const char *name)
             return (0);
         i++;
     }
-    
+
     return (1);
 }
 
@@ -51,7 +51,7 @@ static int unset_variable(const char *name)
         ft_putendl_fd("': not a valid identifier", STDERR_FILENO);
         return (1);
     }
-    
+
     // Remove the environment variable
     if (unsetenv(name) != 0)
     {
@@ -61,7 +61,7 @@ static int unset_variable(const char *name)
         ft_putendl_fd(strerror(errno), STDERR_FILENO);
         return (1);
     }
-    
+
     return (0);
 }
 
@@ -69,7 +69,7 @@ int builtin_unset(t_command *cmd)
 {
     int i = 1;
     int exit_status = 0;
-    
+
     // Check if no arguments provided
     if (!cmd->args[1])
     {
@@ -77,7 +77,7 @@ int builtin_unset(t_command *cmd)
         // It simply does nothing
         return (0);
     }
-    
+
     // Process each argument
     while (cmd->args[i])
     {
@@ -85,6 +85,6 @@ int builtin_unset(t_command *cmd)
             exit_status = 1;
         i++;
     }
-    
+
     return (exit_status);
 }

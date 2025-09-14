@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/08/10 20:31:11 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/14 11:32:49 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ static char *resolve_path(char *path)
         char *home = get_home_directory();
         if (!home)
             return (NULL);
-        
+
         if (path[1] == '\0')
             return (ft_strdup(home));
         else if (path[1] == '/')
@@ -46,7 +46,7 @@ static char *resolve_path(char *path)
             return (resolved);
         }
     }
-    
+
     // For absolute and relative paths, return as-is
     return (ft_strdup(path));
 }
@@ -55,14 +55,14 @@ int builtin_cd(t_command *cmd)
 {
     char *target_dir;
     char *resolved_path;
-    
+
     // Check for too many arguments
     if (cmd->args[1] && cmd->args[2])
     {
         ft_putendl_fd("minishell: cd: too many arguments", STDERR_FILENO);
         return (1);
     }
-    
+
     // No arguments - go to HOME
     if (!cmd->args[1])
     {
@@ -76,10 +76,10 @@ int builtin_cd(t_command *cmd)
         // Resolve the given path (handle ~ expansion)
         resolved_path = resolve_path(cmd->args[1]);
     }
-    
+
     if (!resolved_path)
         return (1);
-    
+
     // Try to change directory
     if (chdir(resolved_path) != 0)
     {
@@ -112,7 +112,7 @@ int builtin_cd(t_command *cmd)
         free(resolved_path);
         return (1);
     }
-    
+
     free(resolved_path);
     return (0);
 }
