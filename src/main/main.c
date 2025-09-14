@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/08/10 20:31:11 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/14 09:52:06 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -121,12 +121,21 @@ int main(int argc, char **argv, char **envp)
                 t_command *cmds = parse_commands(tokens);
                 debug_print_commands(cmds); // Debug print commands
 
+                // Execute commands with redirections and pipes
+                if (cmds)
+                {
+                    execute_commands(cmds);
+                }
+
                 // Free commands
                 t_command *cur = cmds;
                 while (cur)
                 {
                     t_command *next = cur->next;
-                    free(cur->args);
+                    if (cur->args)
+                        free(cur->args);
+                    // Note: Don't free name, infile, outfile as they point to token strings
+                    // which will be freed when we free tokens
                     free(cur);
                     cur = next;
                 }
