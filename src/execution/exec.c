@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 09:52:06 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/14 11:32:49 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,14 +89,22 @@ static char *find_command_path(char *cmd)
  */
 int execute_commands(t_command *cmds)
 {
+    int result;
+
     if (!cmds)
         return (0);
 
+    // Variables are now expanded during parsing
     // Check if we have piped commands
     if (cmds->next)
-        return (execute_piped_commands(cmds));
+        result = execute_piped_commands(cmds);
     else
-        return (execute_single_command(cmds));
+        result = execute_single_command(cmds);
+
+    // Update global exit status
+    g_last_exit_status = result;
+
+    return (result);
 }
 
 /**
