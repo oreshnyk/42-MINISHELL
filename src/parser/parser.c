@@ -47,7 +47,7 @@ static bool is_builtin_cmd(const char *name)
 {
     if (!name)
         return (false);
-    return (!strcmp(name, "cd") || !strcmp(name, "echo") || !strcmp(name, "pwd") || !strcmp(name, "export") || !strcmp(name, "unset") || !strcmp(name, "env") || !strcmp(name, "exit"));
+    return (!strcmp(name, "cd") || !strcmp(name, "echo") || !strcmp(name, "pwd") || !strcmp(name, "export") || !strcmp(name, "unset") || !strcmp(name, "env") || !strcmp(name, "exit") || !strcmp(name, "signals"));
 }
 
 /*

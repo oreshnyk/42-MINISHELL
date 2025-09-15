@@ -93,16 +93,28 @@ int main(int argc, char **argv, char **envp)
     ft_putendl_fd("Welcome to Minishell!", STDOUT_FILENO);
 
     // TODO: Initialize shell environment
-    // TODO: Set up signal handlers
+    // Set up signal handlers
+    setup_signal_handlers();
 
     while (1)
     {
         input = readline(PROMPT);
         t_token **tokens = NULL;
+        
+        // Handle Ctrl+D (EOF)
         if (!input)
         {
             ft_putendl_fd("exit", STDOUT_FILENO);
             break;
+        }
+        
+        // Check if any signal was received and handle it
+        int received_signal = get_received_signal();
+        if (received_signal == SIGINT)
+        {
+            // SIGINT was handled, buffer is cleared, show new prompt
+            free(input);
+            continue;
         }
         if (*input)
             add_history(input);

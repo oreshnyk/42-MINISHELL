@@ -154,6 +154,9 @@ int execute_single_command(t_command *cmd)
 
         if (pid == 0) // Child process
         {
+            // Reset signal handlers to default for child processes
+            reset_signal_handlers();
+            
             // Handle redirections
             if (handle_redirections(cmd) == -1)
                 exit(1);
@@ -194,6 +197,11 @@ int execute_builtin(t_command *cmd)
         return builtin_env(cmd);
     else if (ft_strncmp(cmd->name, "exit", 5) == 0 && ft_strlen(cmd->name) == 4)
         return builtin_exit(cmd);
+    else if (ft_strncmp(cmd->name, "signals", 8) == 0 && ft_strlen(cmd->name) == 7)
+    {
+        show_signal_handlers_status();
+        return (0);
+    }
 
     print_cmd_not_found(cmd->name);
     return (127);
