@@ -117,7 +117,14 @@ char *expand_variables_in_arg(const char *arg);
 void expand_command_variables(t_command *cmd);
 
 /* Utils */
-/* TODO: Add signal handling prototypes */
+/* Signal handling */
+extern volatile sig_atomic_t g_received_signal;
+void setup_signal_handlers(void);
+void reset_signal_handlers(void);
+int get_received_signal(void);
+void reset_received_signal(void);
+void show_signal_handlers_status(void);
+
 /* TODO: Add environment utilities prototypes */
 /* TODO: Add error handling prototypes */
 // Utilities

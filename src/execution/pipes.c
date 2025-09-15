@@ -85,6 +85,9 @@ int execute_piped_commands(t_command *cmds)
 
         if (pids[i] == 0) // Child process
         {
+            // Reset signal handlers to default for child processes
+            reset_signal_handlers();
+            
             // Handle input from previous pipe
             if (prev_pipe_read != -1)
             {
