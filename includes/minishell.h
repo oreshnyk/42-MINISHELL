@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/08/10 20:31:11 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <dirent.h>
+#include <limits.h>
 #include <termios.h>
 #include <readline/readline.h>
 #include <readline/history.h>
@@ -40,35 +41,35 @@
 // Command structure for parser
 typedef struct s_command
 {
-	char *name;				// Command name (e.g., "ls")
-	char **args;			// Arguments (args[0] = name)
-	int argc;				// Number of arguments
-	char *infile;			// For < or <<
-	char *outfile;			// For > or >>
-	bool append;			// true if >> (append output), false if > (truncate output)
-	bool heredoc;			// true if << (heredoc: read input until delimiter), false otherwise
-	bool is_builtin;		// true if builtin, false if external (optional)
-	struct s_command *next; // Next command (for pipes)
+    char *name;             // Command name (e.g., "ls")
+    char **args;            // Arguments (args[0] = name)
+    int argc;               // Number of arguments
+    char *infile;           // For < or <<
+    char *outfile;          // For > or >>
+    bool append;            // true if >> (append output), false if > (truncate output)
+    bool heredoc;           // true if << (heredoc: read input until delimiter), false otherwise
+    bool is_builtin;        // true if builtin, false if external (optional)
+    struct s_command *next; // Next command (for pipes)
 } t_command;
 
 // Token structure for lexer
 typedef enum e_tkntype
 {
-	TK_WORD,			// word / argument
-	TK_PIPE,			// |
-	TK_REDIRECT_IN,		// <
-	TK_REDIRECT_OUT,	// >
-	TK_REDIRECT_APPEND, // >>
-	TK_HEREDOC,			// <<
-	TK_SINGLE_QUOTE,	// '
-	TK_DOUBLE_QUOTE		// "
-						// Add more types as needed
+    TK_WORD,            // word / argument
+    TK_PIPE,            // |
+    TK_REDIRECT_IN,     // <
+    TK_REDIRECT_OUT,    // >
+    TK_REDIRECT_APPEND, // >>
+    TK_HEREDOC,         // <<
+    TK_SINGLE_QUOTE,    // '
+    TK_DOUBLE_QUOTE     // "
+                        // Add more types as needed
 } t_tkntype;
 
 typedef struct s_token
 {
-	char *str;
-	t_tkntype type;
+    char *str;
+    t_tkntype type;
 } t_token;
 
 /* Function prototypes */
@@ -82,14 +83,48 @@ t_command *parse_commands(t_token **tokens);
 bool check_syntax_errors(t_token **tokens);
 
 /* TODO: Add execution function prototypes */
+int execute_commands(t_command *cmds);
+int execute_single_command(t_command *cmd);
+int execute_builtin(t_command *cmd);
+int execute_external(t_command *cmd);
+
 /* TODO: Add pipe function prototypes */
+int execute_piped_commands(t_command *cmds);
+int setup_pipes(t_command *cmds);
+
 /* TODO: Add redirection function prototypes */
+int handle_redirections(t_command *cmd);
+int handle_input_redirection(t_command *cmd);
+int handle_output_redirection(t_command *cmd);
+int handle_heredoc(t_command *cmd);
 
 /* Builtins */
-/* TODO: Add builtin function prototypes */
+int builtin_echo(t_command *cmd);
+int builtin_cd(t_command *cmd);
+int builtin_pwd(t_command *cmd);
+int builtin_export(t_command *cmd);
+int builtin_unset(t_command *cmd);
+int builtin_env(t_command *cmd);
+int builtin_exit(t_command *cmd);
+/* TODO: Add other builtin function prototypes */
+
+/* Variable expansion */
+extern int g_last_exit_status;
+char *get_env_value(const char *var_name);
+char *get_exit_status_value(void);
+char *expand_token_variable(const char *str, t_tkntype type);
+char *expand_variables_in_arg(const char *arg);
+void expand_command_variables(t_command *cmd);
 
 /* Utils */
-/* TODO: Add signal handling prototypes */
+/* Signal handling */
+extern volatile sig_atomic_t g_received_signal;
+void setup_signal_handlers(void);
+void reset_signal_handlers(void);
+int get_received_signal(void);
+void reset_received_signal(void);
+void show_signal_handlers_status(void);
+
 /* TODO: Add environment utilities prototypes */
 /* TODO: Add error handling prototypes */
 // Utilities

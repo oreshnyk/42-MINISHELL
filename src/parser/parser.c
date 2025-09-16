@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/08/10 20:31:10 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/14 11:32:49 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ static bool is_builtin_cmd(const char *name)
 {
     if (!name)
         return (false);
-    return (!strcmp(name, "cd") || !strcmp(name, "echo") || !strcmp(name, "pwd") || !strcmp(name, "export") || !strcmp(name, "unset") || !strcmp(name, "env") || !strcmp(name, "exit"));
+    return (!strcmp(name, "cd") || !strcmp(name, "echo") || !strcmp(name, "pwd") || !strcmp(name, "export") || !strcmp(name, "unset") || !strcmp(name, "env") || !strcmp(name, "exit") || !strcmp(name, "signals"));
 }
 
 /*
@@ -61,12 +61,15 @@ static int fill_command_args(t_command *cmd, t_token **tokens, int start)
     {
         if (tokens[i]->type == TK_WORD || tokens[i]->type == TK_SINGLE_QUOTE || tokens[i]->type == TK_DOUBLE_QUOTE)
         {
+            // Expand variables based on token type
+            char *expanded_str = expand_token_variable(tokens[i]->str, tokens[i]->type);
+
             if (!cmd->name)
             {
-                cmd->name = tokens[i]->str;
+                cmd->name = expanded_str;
                 cmd->is_builtin = is_builtin_cmd(cmd->name);
             }
-            cmd->args[cmd->argc++] = tokens[i]->str;
+            cmd->args[cmd->argc++] = expanded_str;
         }
         else if (tokens[i]->type == TK_REDIRECT_IN)
         {

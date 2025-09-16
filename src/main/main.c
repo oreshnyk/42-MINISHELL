@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/08/10 20:31:11 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/14 09:52:06 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,16 +93,28 @@ int main(int argc, char **argv, char **envp)
     ft_putendl_fd("Welcome to Minishell!", STDOUT_FILENO);
 
     // TODO: Initialize shell environment
-    // TODO: Set up signal handlers
+    // Set up signal handlers
+    setup_signal_handlers();
 
     while (1)
     {
         input = readline(PROMPT);
         t_token **tokens = NULL;
+        
+        // Handle Ctrl+D (EOF)
         if (!input)
         {
             ft_putendl_fd("exit", STDOUT_FILENO);
             break;
+        }
+        
+        // Check if any signal was received and handle it
+        int received_signal = get_received_signal();
+        if (received_signal == SIGINT)
+        {
+            // SIGINT was handled, buffer is cleared, show new prompt
+            free(input);
+            continue;
         }
         if (*input)
             add_history(input);
@@ -121,12 +133,21 @@ int main(int argc, char **argv, char **envp)
                 t_command *cmds = parse_commands(tokens);
                 debug_print_commands(cmds); // Debug print commands
 
+                // Execute commands with redirections and pipes
+                if (cmds)
+                {
+                    execute_commands(cmds);
+                }
+
                 // Free commands
                 t_command *cur = cmds;
                 while (cur)
                 {
                     t_command *next = cur->next;
-                    free(cur->args);
+                    if (cur->args)
+                        free(cur->args);
+                    // Note: Don't free name, infile, outfile as they point to token strings
+                    // which will be freed when we free tokens
                     free(cur);
                     cur = next;
                 }
