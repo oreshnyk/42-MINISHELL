@@ -52,7 +52,10 @@ static int unset_variable(const char *name)
         return (1);
     }
 
-    // Remove the environment variable
+    // Remove from our internal environment
+    unset_env_value(&g_env_vars, name);
+    
+    // Also remove from system environment
     if (unsetenv(name) != 0)
     {
         ft_putstr_fd("minishell: unset: ", STDERR_FILENO);

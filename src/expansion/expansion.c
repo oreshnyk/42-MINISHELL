@@ -19,14 +19,14 @@ int g_last_exit_status = 0;
  * Simple function to expand a single environment variable
  * Returns the value of the environment variable or empty string if not found
  */
-char *get_env_value(const char *var_name)
+char *expand_env_value(const char *var_name)
 {
     char *value;
 
     if (!var_name)
         return (ft_strdup(""));
 
-    value = getenv(var_name);
+    value = get_env_value(g_env_vars, var_name);
     if (value)
         return (ft_strdup(value));
 
@@ -108,7 +108,7 @@ char *expand_variables_in_arg(const char *arg)
         ft_strlcpy(var_name, var_start, var_end - var_start + 1);
 
         // Get variable value
-        var_value = get_env_value(var_name);
+        var_value = expand_env_value(var_name);
         free(var_name);
     }
 

@@ -86,13 +86,19 @@ int main(int argc, char **argv, char **envp)
 {
     (void)argc;
     (void)argv;
-    (void)envp;
 
     char *input;
 
     ft_putendl_fd("Welcome to Minishell!", STDOUT_FILENO);
 
-    // TODO: Initialize shell environment
+    // Initialize shell environment
+    g_env_vars = init_env(envp);
+    if (!g_env_vars)
+    {
+        ft_putendl_fd("minishell: failed to initialize environment", STDERR_FILENO);
+        return (1);
+    }
+
     // Set up signal handlers
     setup_signal_handlers();
 
@@ -159,8 +165,9 @@ int main(int argc, char **argv, char **envp)
             ft_putendl_fd("minishell: syntax error", STDERR_FILENO);
         free(input);
     }
-    // TODO: Parse and execute commands
-    // TODO: Cleanup and exit
+    // Cleanup and exit
+    free_env(g_env_vars);
+    g_env_vars = NULL;
 
     return (0);
 }
