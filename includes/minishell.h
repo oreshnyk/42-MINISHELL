@@ -30,6 +30,10 @@
 #include <readline/history.h>
 #include <stdbool.h>
 
+/* Additional headers for signal handling */
+#include <sys/types.h>
+#include <sys/signal.h>
+
 /* Project libraries */
 #include "../libft/libft.h"
 
@@ -93,11 +97,14 @@ bool check_syntax_errors(t_token **tokens);
 /* TODO: Add execution function prototypes */
 int execute_commands(t_command *cmds, t_env_var **env_vars, int *exit_status);
 int execute_single_command(t_command *cmd);
+int execute_single_command_with_env(t_command *cmd, t_env_var **env_vars);
 int execute_builtin(t_command *cmd);
-int execute_external(t_command *cmd);
+int execute_builtin_with_env(t_command *cmd, t_env_var **env_vars);
+int execute_external(t_command *cmd, t_env_var *env_vars);
+char *find_command_path_with_env(char *cmd, t_env_var *env_vars);
 
 /* TODO: Add pipe function prototypes */
-int execute_piped_commands(t_command *cmds);
+int execute_piped_commands(t_command *cmds, t_env_var **env_vars);
 int setup_pipes(t_command *cmds);
 
 /* TODO: Add redirection function prototypes */
@@ -108,25 +115,24 @@ int handle_heredoc(t_command *cmd);
 
 /* Builtins */
 int builtin_echo(t_command *cmd);
-int builtin_cd(t_command *cmd);
+int builtin_cd(t_command *cmd, t_env_var **env_vars);
 int builtin_pwd(t_command *cmd);
-int builtin_export(t_command *cmd);
-int builtin_unset(t_command *cmd);
-int builtin_env(t_command *cmd);
+int builtin_export(t_command *cmd, t_env_var **env_vars);
+int builtin_unset(t_command *cmd, t_env_var **env_vars);
+int builtin_env(t_command *cmd, t_env_var *env_vars);
 int builtin_exit(t_command *cmd);
 /* TODO: Add other builtin function prototypes */
 
 /* Variable expansion */
 extern int g_last_exit_status;
-char *expand_env_value(const char *var_name);
-char *get_exit_status_value(void);
-char *expand_token_variable(const char *str, t_tkntype type);
-char *expand_variables_in_arg(const char *arg);
-void expand_command_variables(t_command *cmd);
+char *expand_env_value(const char *var_name, t_env_var *env_vars);
+char *get_exit_status_value(int exit_status);
+char *expand_token_variable(const char *str, t_tkntype type, t_env_var *env_vars, int exit_status);
+char *expand_variables_in_arg(const char *arg, t_env_var *env_vars, int exit_status);
+void expand_command_variables(t_command *cmd, t_env_var *env_vars, int exit_status);
 
 /* Utils */
 /* Signal handling */
-extern volatile sig_atomic_t g_received_signal;
 void setup_signal_handlers(void);
 void reset_signal_handlers(void);
 int get_received_signal(void);
@@ -140,6 +146,7 @@ void set_env_value(t_env_var **env, const char *key, const char *value);
 void unset_env_value(t_env_var **env, const char *key);
 void free_env(t_env_var *env);
 char **env_to_array(t_env_var *env);
+void free_env_array(char **env_array);
 
 /* TODO: Add error handling prototypes */
 // Utilities

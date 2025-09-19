@@ -61,26 +61,26 @@ static int fill_command_args(t_command *cmd, t_token **tokens, int start)
     {
         if (tokens[i]->type == TK_WORD || tokens[i]->type == TK_SINGLE_QUOTE || tokens[i]->type == TK_DOUBLE_QUOTE)
         {
-            // Expand variables based on token type
-            char *expanded_str = expand_token_variable(tokens[i]->str, tokens[i]->type);
+            // Don't expand variables here - will be done during execution
+            char *token_str = ft_strdup(tokens[i]->str);
 
             if (!cmd->name)
             {
-                cmd->name = expanded_str;
+                cmd->name = token_str;
                 cmd->is_builtin = is_builtin_cmd(cmd->name);
             }
-            cmd->args[cmd->argc++] = expanded_str;
+            cmd->args[cmd->argc++] = token_str;
         }
         else if (tokens[i]->type == TK_REDIRECT_IN)
         {
             if (tokens[i + 1] && tokens[i + 1]->type == TK_WORD)
-                cmd->infile = tokens[++i]->str;
+                cmd->infile = ft_strdup(tokens[++i]->str);
         }
         else if (tokens[i]->type == TK_HEREDOC)
         {
             if (tokens[i + 1] && tokens[i + 1]->type == TK_WORD)
             {
-                cmd->infile = tokens[++i]->str;
+                cmd->infile = ft_strdup(tokens[++i]->str);
                 cmd->heredoc = true;
             }
         }
@@ -88,7 +88,7 @@ static int fill_command_args(t_command *cmd, t_token **tokens, int start)
         {
             if (tokens[i + 1] && tokens[i + 1]->type == TK_WORD)
             {
-                cmd->outfile = tokens[++i]->str;
+                cmd->outfile = ft_strdup(tokens[++i]->str);
                 cmd->append = false;
             }
         }
@@ -96,7 +96,7 @@ static int fill_command_args(t_command *cmd, t_token **tokens, int start)
         {
             if (tokens[i + 1] && tokens[i + 1]->type == TK_WORD)
             {
-                cmd->outfile = tokens[++i]->str;
+                cmd->outfile = ft_strdup(tokens[++i]->str);
                 cmd->append = true;
             }
         }

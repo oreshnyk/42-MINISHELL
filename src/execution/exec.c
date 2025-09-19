@@ -20,10 +20,13 @@
 // Global environment variable for execve (should be set from main's envp)
 extern char **environ;
 
+// Global exit status variable
+int g_last_exit_status = 0;
+
 /**
- * Find command path using PATH environment variable
+ * Find command path using YOUR PATH environment variable
  */
-static char *find_command_path(char *cmd)
+char *find_command_path_with_env(char *cmd, t_env_var *env_vars)
 {
     char *path_env;
     char **paths;
@@ -39,8 +42,8 @@ static char *find_command_path(char *cmd)
         return (NULL);
     }
 
-    // Get PATH environment variable
-    path_env = getenv("PATH");
+    // Get PATH from YOUR environment variables
+    path_env = get_env_value(env_vars, "PATH");
     if (!path_env)
         return (NULL);
 
@@ -90,27 +93,40 @@ static char *find_command_path(char *cmd)
 int execute_commands(t_command *cmds, t_env_var **env_vars, int *exit_status)
 {
     int result;
+    t_command *current;
 
     if (!cmds)
         return (0);
 
-    // Variables are now expanded during parsing
+    // Expand variables in all commands before execution
+    current = cmds;
+    while (current)
+    {
+        expand_command_variables(current, env_vars ? *env_vars : NULL, g_last_exit_status);
+        current = current->next;
+    }
+
+    // Variables are now expanded
     // Check if we have piped commands
     if (cmds->next)
-        result = execute_piped_commands(cmds);
+        result = execute_piped_commands(cmds, env_vars);
     else
-        result = execute_single_command(cmds);
+        result = execute_single_command_with_env(cmds, env_vars);
 
     // Update global exit status
     g_last_exit_status = result;
+
+    // Update exit_status parameter if provided
+    if (exit_status)
+        *exit_status = result;
 
     return (result);
 }
 
 /**
- * Execute a single command (no pipes)
+ * Execute a single command with environment variables
  */
-int execute_single_command(t_command *cmd)
+int execute_single_command_with_env(t_command *cmd, t_env_var **env_vars)
 {
     pid_t pid;
     int status;
@@ -132,7 +148,7 @@ int execute_single_command(t_command *cmd)
             return (1);
         }
 
-        status = execute_builtin(cmd);
+        status = execute_builtin_with_env(cmd, env_vars);
 
         // Restore original stdin/stdout
         dup2(stdin_backup, STDIN_FILENO);
@@ -156,13 +172,13 @@ int execute_single_command(t_command *cmd)
         {
             // Reset signal handlers to default for child processes
             reset_signal_handlers();
-            
+
             // Handle redirections
             if (handle_redirections(cmd) == -1)
                 exit(1);
 
-            // Execute external command
-            exit(execute_external(cmd));
+            // Execute external command with YOUR environment
+            exit(execute_external(cmd, env_vars ? *env_vars : NULL));
         }
         else // Parent process
         {
@@ -174,9 +190,9 @@ int execute_single_command(t_command *cmd)
 }
 
 /**
- * Execute builtin command
+ * Execute builtin command with environment variables
  */
-int execute_builtin(t_command *cmd)
+int execute_builtin_with_env(t_command *cmd, t_env_var **env_vars)
 {
     if (!cmd || !cmd->name)
         return (1);
@@ -186,15 +202,15 @@ int execute_builtin(t_command *cmd)
     if (ft_strncmp(cmd->name, "echo", 5) == 0 && ft_strlen(cmd->name) == 4)
         return builtin_echo(cmd);
     else if (ft_strncmp(cmd->name, "cd", 3) == 0 && ft_strlen(cmd->name) == 2)
-        return builtin_cd(cmd);
+        return builtin_cd(cmd, env_vars);
     else if (ft_strncmp(cmd->name, "pwd", 4) == 0 && ft_strlen(cmd->name) == 3)
         return builtin_pwd(cmd);
     else if (ft_strncmp(cmd->name, "export", 7) == 0 && ft_strlen(cmd->name) == 6)
-        return builtin_export(cmd);
+        return builtin_export(cmd, env_vars);
     else if (ft_strncmp(cmd->name, "unset", 6) == 0 && ft_strlen(cmd->name) == 5)
-        return builtin_unset(cmd);
+        return builtin_unset(cmd, env_vars);
     else if (ft_strncmp(cmd->name, "env", 4) == 0 && ft_strlen(cmd->name) == 3)
-        return builtin_env(cmd);
+        return builtin_env(cmd, env_vars ? *env_vars : NULL);
     else if (ft_strncmp(cmd->name, "exit", 5) == 0 && ft_strlen(cmd->name) == 4)
         return builtin_exit(cmd);
     else if (ft_strncmp(cmd->name, "signals", 8) == 0 && ft_strlen(cmd->name) == 7)
@@ -208,32 +224,59 @@ int execute_builtin(t_command *cmd)
 }
 
 /**
- * Execute external command
+ * Execute external command using YOUR environment
  */
-int execute_external(t_command *cmd)
+int execute_external(t_command *cmd, t_env_var *env_vars)
 {
     char *cmd_path;
+    char **env_array;
 
     if (!cmd || !cmd->name)
         return (1);
 
-    // Find command in PATH
-    cmd_path = find_command_path(cmd->name);
+    // Find command in YOUR PATH
+    cmd_path = find_command_path_with_env(cmd->name, env_vars);
     if (!cmd_path)
     {
         print_cmd_not_found(cmd->name);
         return (127);
     }
 
-    // Execute command
-    if (execve(cmd_path, cmd->args, environ) == -1)
+    // Convert YOUR environment to array format for execve
+    env_array = env_to_array(env_vars);
+    if (!env_array)
+    {
+        free(cmd_path);
+        return (1);
+    }
+
+    // Execute command with YOUR environment
+    if (execve(cmd_path, cmd->args, env_array) == -1)
     {
         print_errno_error(cmd->name);
         free(cmd_path);
+        free_env_array(env_array);
         return (126);
     }
 
     // This should never be reached
     free(cmd_path);
+    free_env_array(env_array);
     return (1);
+}
+
+/**
+ * Execute a single command (no pipes) - backward compatibility
+ */
+int execute_single_command(t_command *cmd)
+{
+    return execute_single_command_with_env(cmd, NULL);
+}
+
+/**
+ * Execute builtin command - backward compatibility
+ */
+int execute_builtin(t_command *cmd)
+{
+    return execute_builtin_with_env(cmd, NULL);
 }

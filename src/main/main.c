@@ -17,6 +17,7 @@
  * Initializes shell, handles main loop, and cleanup
  */
 
+/*
 // Debug function to print command info (for development only)
 static void debug_print_commands(t_command *cmds)
 {
@@ -81,6 +82,7 @@ static void debug_print_tokens(t_token **tokens, char *input)
         j++;
     }
 }
+*/
 
 int main(int argc, char **argv, char **envp)
 {
@@ -90,7 +92,7 @@ int main(int argc, char **argv, char **envp)
     char *input;
     t_env_var *env_vars = NULL;
     int exit_status = 0;
-    
+
     ft_putendl_fd("Welcome to Minishell!", STDOUT_FILENO);
 
     // Initialize shell environment
@@ -108,22 +110,17 @@ int main(int argc, char **argv, char **envp)
     {
         input = readline(PROMPT);
         t_token **tokens = NULL;
-        
+
         // Handle Ctrl+D (EOF)
         if (!input)
         {
             ft_putendl_fd("exit", STDOUT_FILENO);
             break;
         }
-        
-        // Check if any signal was received and handle it
-        int received_signal = get_received_signal();
-        if (received_signal == SIGINT)
-        {
-            // SIGINT was handled, buffer is cleared, show new prompt
-            free(input);
-            continue;
-        }
+
+        // Signal handling is now done automatically by readline
+        // Ctrl+C will be handled by the signal handler directly
+
         if (*input)
             add_history(input);
 
@@ -131,7 +128,7 @@ int main(int argc, char **argv, char **envp)
         tokens = tokenize(input);
         if (tokens)
         {
-            debug_print_tokens(tokens, input); // Debug print tokens
+            // debug_print_tokens(tokens, input); // Debug print tokens
 
             // Syntax error protection
             if (check_syntax_errors(tokens))
@@ -140,7 +137,7 @@ int main(int argc, char **argv, char **envp)
             {
                 // Parse tokens into commands
                 t_command *cmds = parse_commands(tokens);
-                debug_print_commands(cmds); // Debug print commands
+                // debug_print_commands(cmds); // Debug print commands
 
                 // Execute commands with redirections and pipes
                 if (cmds)
@@ -166,7 +163,7 @@ int main(int argc, char **argv, char **envp)
             ft_putendl_fd("minishell: syntax error", STDERR_FILENO);
         free(input);
     }
-    
+
     // Cleanup and exit
     free_env(env_vars);
     env_vars = NULL;

@@ -1,16 +1,4 @@
-/* ****************************************static int unset_variable(const char *name, t_env_var **env_vars)
-{
-    // Validate variable name
-    if (!is_valid_identifier(name))
-    {
-        ft_putstr_fd("minishell: unset: `", STDERR_FILENO);
-        ft_putstr_fd((char *)name, STDERR_FILENO);
-        ft_putendl_fd("': not a valid identifier", STDERR_FILENO);
-        return (1);
-    }
-
-    // Remove from our internal environment
-    unset_env_value(env_vars, name);********************* */
+/* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
 /*   unset.c                                            :+:      :+:    :+:   */
@@ -53,7 +41,7 @@ static int is_valid_identifier(const char *name)
     return (1);
 }
 
-static int unset_variable(const char *name)
+static int unset_variable(const char *name, t_env_var **env_vars)
 {
     // Validate variable name
     if (!is_valid_identifier(name))

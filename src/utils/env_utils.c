@@ -81,8 +81,7 @@ char *get_env_value(t_env_var *env, const char *key)
 
     while (current)
     {
-        if (ft_strncmp(current->key, key, ft_strlen(key)) == 0 
-            && ft_strlen(current->key) == ft_strlen(key))
+        if (ft_strncmp(current->key, key, ft_strlen(key)) == 0 && ft_strlen(current->key) == ft_strlen(key))
             return (current->value);
         current = current->next;
     }
@@ -101,8 +100,7 @@ void set_env_value(t_env_var **env, const char *key, const char *value)
 
     while (current)
     {
-        if (ft_strncmp(current->key, key, ft_strlen(key)) == 0 
-            && ft_strlen(current->key) == ft_strlen(key))
+        if (ft_strncmp(current->key, key, ft_strlen(key)) == 0 && ft_strlen(current->key) == ft_strlen(key))
         {
             free(current->value);
             current->value = ft_strdup(value ? value : "");
@@ -145,8 +143,7 @@ void unset_env_value(t_env_var **env, const char *key)
 
     while (current)
     {
-        if (ft_strncmp(current->key, key, ft_strlen(key)) == 0 
-            && ft_strlen(current->key) == ft_strlen(key))
+        if (ft_strncmp(current->key, key, ft_strlen(key)) == 0 && ft_strlen(current->key) == ft_strlen(key))
         {
             if (prev)
                 prev->next = current->next;
@@ -207,7 +204,7 @@ char **env_to_array(t_env_var *env)
         size_t key_len = ft_strlen(current->key);
         size_t value_len = ft_strlen(current->value);
         env_array[i] = malloc(key_len + value_len + 2);
-        
+
         if (!env_array[i])
         {
             while (--i >= 0)
@@ -225,4 +222,22 @@ char **env_to_array(t_env_var *env)
     }
     env_array[count] = NULL;
     return (env_array);
+}
+
+/*
+ * Free environment array created by env_to_array
+ */
+void free_env_array(char **env_array)
+{
+    int i = 0;
+
+    if (!env_array)
+        return;
+
+    while (env_array[i])
+    {
+        free(env_array[i]);
+        i++;
+    }
+    free(env_array);
 }

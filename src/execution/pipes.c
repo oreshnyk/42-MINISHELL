@@ -37,7 +37,7 @@ static int count_commands(t_command *cmds)
  * Execute piped commands
  * Creates pipes between commands and manages their execution
  */
-int execute_piped_commands(t_command *cmds)
+int execute_piped_commands(t_command *cmds, t_env_var **env_vars)
 {
     int cmd_count;
     int pipefd[2];
@@ -87,7 +87,7 @@ int execute_piped_commands(t_command *cmds)
         {
             // Reset signal handlers to default for child processes
             reset_signal_handlers();
-            
+
             // Handle input from previous pipe
             if (prev_pipe_read != -1)
             {
@@ -115,14 +115,14 @@ int execute_piped_commands(t_command *cmds)
             if (handle_redirections(cur) == -1)
                 exit(1);
 
-            // Execute the command
+            // Execute the command with YOUR environment
             if (cur->is_builtin)
             {
-                exit(execute_builtin(cur));
+                exit(execute_builtin_with_env(cur, env_vars));
             }
             else
             {
-                exit(execute_external(cur));
+                exit(execute_external(cur, env_vars ? *env_vars : NULL));
             }
         }
 

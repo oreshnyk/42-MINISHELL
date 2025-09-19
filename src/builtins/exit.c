@@ -79,7 +79,7 @@ static int get_exit_code(const char *str)
     return ((int)num);
 }
 
-int builtin_exit(t_command *cmd, int *exit_status)
+int builtin_exit(t_command *cmd)
 {
     int exit_code = 0;
 

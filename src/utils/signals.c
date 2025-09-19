@@ -17,21 +17,21 @@
  * Manages shell behavior with signals
  */
 
-// Global variable to store the received signal number (as required)
-volatile sig_atomic_t g_received_signal = 0;
-
 /**
  * Signal handler for SIGINT (Ctrl+C)
  * Should cancel current input and display new line
  */
 static void handle_sigint(int signum)
 {
-    g_received_signal = signum;
-    
+    (void)signum;
+
     // Write newline (async-signal-safe)
     write(STDOUT_FILENO, "\n", 1);
-    
-    // Note: The main loop will check g_received_signal and handle prompt redisplay
+
+    // Clear the current readline buffer and redisplay prompt
+    rl_on_new_line();
+    rl_replace_line("", 0);
+    rl_redisplay();
 }
 
 /**
@@ -41,30 +41,20 @@ static void handle_sigint(int signum)
 static void handle_sigquit(int signum)
 {
     // Do nothing - signal should be completely ignored
-    // Don't set g_received_signal for SIGQUIT
     (void)signum;
 }
 
 /**
- * Setup signal handlers using sigaction
+ * Setup signal handlers using signal function
  * Configures behavior for SIGINT and SIGQUIT
  */
 void setup_signal_handlers(void)
 {
-    struct sigaction sa_int;
-    struct sigaction sa_quit;
-
     // Setup SIGINT handler (Ctrl+C)
-    sa_int.sa_handler = handle_sigint;
-    sigemptyset(&sa_int.sa_mask);
-    sa_int.sa_flags = SA_RESTART; // Restart interrupted system calls
-    sigaction(SIGINT, &sa_int, NULL);
+    signal(SIGINT, handle_sigint);
 
     // Setup SIGQUIT handler (Ctrl+\) - ignore it
-    sa_quit.sa_handler = handle_sigquit;
-    sigemptyset(&sa_quit.sa_mask);
-    sa_quit.sa_flags = SA_RESTART;
-    sigaction(SIGQUIT, &sa_quit, NULL);
+    signal(SIGQUIT, handle_sigquit);
 }
 
 /**
@@ -73,34 +63,26 @@ void setup_signal_handlers(void)
  */
 void reset_signal_handlers(void)
 {
-    struct sigaction sa_default;
-
-    sa_default.sa_handler = SIG_DFL;
-    sigemptyset(&sa_default.sa_mask);
-    sa_default.sa_flags = 0;
-
-    sigaction(SIGINT, &sa_default, NULL);
-    sigaction(SIGQUIT, &sa_default, NULL);
+    signal(SIGINT, SIG_DFL);
+    signal(SIGQUIT, SIG_DFL);
 }
 
 /**
  * Get the last received signal number
- * Returns and clears the global signal variable
+ * Since we no longer track signals, this always returns 0
  */
 int get_received_signal(void)
 {
-    int signal = g_received_signal;
-    g_received_signal = 0;
-    return (signal);
+    return (0);
 }
 
 /**
  * Reset the received signal number
- * Clears the global signal variable
+ * No-op since we don't track signals anymore
  */
 void reset_received_signal(void)
 {
-    g_received_signal = 0;
+    // No-op
 }
 
 /**

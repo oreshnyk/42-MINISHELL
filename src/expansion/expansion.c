@@ -201,7 +201,7 @@ void expand_command_variables(t_command *cmd, t_env_var *env_vars, int exit_stat
     // Expand command name if needed
     if (cmd->name && ft_strchr(cmd->name, '$'))
     {
-        expanded_name = expand_variables_in_arg(cmd->name);
+        expanded_name = expand_variables_in_arg(cmd->name, env_vars, exit_status);
         if (expanded_name)
         {
             cmd->name = expanded_name;
