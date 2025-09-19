@@ -12,6 +12,10 @@ libft/*.o
 # macOS specific
 .DS_Store
 
+# PDF files
+minishell.pdf
+eval_minishell.pdf
+
 # Vim files
 *.swp
 *.swo
