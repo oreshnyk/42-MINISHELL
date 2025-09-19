@@ -1,4 +1,16 @@
-/* ************************************************************************** */
+/* ****************************************static int unset_variable(const char *name, t_env_var **env_vars)
+{
+    // Validate variable name
+    if (!is_valid_identifier(name))
+    {
+        ft_putstr_fd("minishell: unset: `", STDERR_FILENO);
+        ft_putstr_fd((char *)name, STDERR_FILENO);
+        ft_putendl_fd("': not a valid identifier", STDERR_FILENO);
+        return (1);
+    }
+
+    // Remove from our internal environment
+    unset_env_value(env_vars, name);********************* */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
 /*   unset.c                                            :+:      :+:    :+:   */
@@ -53,8 +65,8 @@ static int unset_variable(const char *name)
     }
 
     // Remove from our internal environment
-    unset_env_value(&g_env_vars, name);
-    
+    unset_env_value(env_vars, name);
+
     // Also remove from system environment
     if (unsetenv(name) != 0)
     {
@@ -68,7 +80,7 @@ static int unset_variable(const char *name)
     return (0);
 }
 
-int builtin_unset(t_command *cmd)
+int builtin_unset(t_command *cmd, t_env_var **env_vars)
 {
     int i = 1;
     int exit_status = 0;
@@ -84,7 +96,7 @@ int builtin_unset(t_command *cmd)
     // Process each argument
     while (cmd->args[i])
     {
-        if (unset_variable(cmd->args[i]) != 0)
+        if (unset_variable(cmd->args[i], env_vars) != 0)
             exit_status = 1;
         i++;
     }

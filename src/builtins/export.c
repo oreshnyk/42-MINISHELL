@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/19 20:01:34 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,11 +66,11 @@ static char *extract_var_value(const char *arg)
     return (NULL);
 }
 
-static int set_env_variable(const char *name, const char *value)
+static int set_env_variable(const char *name, const char *value, t_env_var **env_vars)
 {
     // Set in our internal environment
-    set_env_value(&g_env_vars, name, value ? value : "");
-    
+    set_env_value(env_vars, name, value ? value : "");
+
     // Also set in system environment for child processes
     if (setenv(name, value ? value : "", 1) != 0)
     {
@@ -83,9 +83,9 @@ static int set_env_variable(const char *name, const char *value)
     return (0);
 }
 
-static void print_exported_vars(void)
+static void print_exported_vars(t_env_var *env_vars)
 {
-    t_env_var *current = g_env_vars;
+    t_env_var *current = env_vars;
 
     while (current)
     {
@@ -98,7 +98,7 @@ static void print_exported_vars(void)
     }
 }
 
-static int export_variable(const char *arg)
+static int export_variable(const char *arg, t_env_var **env_vars)
 {
     char *name;
     char *value;
@@ -123,7 +123,7 @@ static int export_variable(const char *arg)
     value = extract_var_value(arg);
 
     // Set the environment variable
-    result = set_env_variable(name, value);
+    result = set_env_variable(name, value, env_vars);
 
     // Cleanup
     free(name);
@@ -133,7 +133,7 @@ static int export_variable(const char *arg)
     return (result);
 }
 
-int builtin_export(t_command *cmd)
+int builtin_export(t_command *cmd, t_env_var **env_vars)
 {
     int i = 1;
     int exit_status = 0;
@@ -141,14 +141,14 @@ int builtin_export(t_command *cmd)
     // No arguments - print all exported variables
     if (!cmd->args[1])
     {
-        print_exported_vars();
+        print_exported_vars(*env_vars);
         return (0);
     }
 
     // Process each argument
     while (cmd->args[i])
     {
-        if (export_variable(cmd->args[i]) != 0)
+        if (export_variable(cmd->args[i], env_vars) != 0)
             exit_status = 1;
         i++;
     }

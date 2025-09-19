@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/19 20:01:34 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,7 @@ static int get_exit_code(const char *str)
     return ((int)num);
 }
 
-int builtin_exit(t_command *cmd)
+int builtin_exit(t_command *cmd, int *exit_status)
 {
     int exit_code = 0;
 

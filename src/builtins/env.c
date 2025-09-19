@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/19 20:01:34 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,9 +18,9 @@
  * Usage: env
  */
 
-int builtin_env(t_command *cmd)
+int builtin_env(t_command *cmd, t_env_var *env_vars)
 {
-    t_env_var *current = g_env_vars;
+    t_env_var *current = env_vars;
 
     // env command doesn't take arguments in basic implementation
     // If arguments are provided, we ignore them (like bash does)

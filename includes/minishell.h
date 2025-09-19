@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/19 20:01:33 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,10 +91,10 @@ t_command *parse_commands(t_token **tokens);
 bool check_syntax_errors(t_token **tokens);
 
 /* TODO: Add execution function prototypes */
-int execute_commands(t_command *cmds);
-int execute_single_command(t_command *cmd);
-int execute_builtin(t_command *cmd);
-int execute_external(t_command *cmd);
+int execute_commands(t_command *cmds, t_env_var **env_vars, int *exit_status);
+int execute_single_command(t_command *cmd, t_env_var **env_vars, int *exit_status);
+int execute_builtin(t_command *cmd, t_env_var **env_vars, int *exit_status);
+int execute_external(t_command *cmd, t_env_var **env_vars, int *exit_status);
 
 /* TODO: Add pipe function prototypes */
 int execute_piped_commands(t_command *cmds);
@@ -108,16 +108,15 @@ int handle_heredoc(t_command *cmd);
 
 /* Builtins */
 int builtin_echo(t_command *cmd);
-int builtin_cd(t_command *cmd);
+int builtin_cd(t_command *cmd, t_env_var **env_vars);
 int builtin_pwd(t_command *cmd);
-int builtin_export(t_command *cmd);
-int builtin_unset(t_command *cmd);
-int builtin_env(t_command *cmd);
-int builtin_exit(t_command *cmd);
+int builtin_export(t_command *cmd, t_env_var **env_vars);
+int builtin_unset(t_command *cmd, t_env_var **env_vars);
+int builtin_env(t_command *cmd, t_env_var *env_vars);
+int builtin_exit(t_command *cmd, int *exit_status);
 /* TODO: Add other builtin function prototypes */
 
 /* Variable expansion */
-extern int g_last_exit_status;
 char *expand_env_value(const char *var_name);
 char *get_exit_status_value(void);
 char *expand_token_variable(const char *str, t_tkntype type);
@@ -134,7 +133,6 @@ void reset_received_signal(void);
 void show_signal_handlers_status(void);
 
 /* Environment variable management */
-extern t_env_var *g_env_vars;
 t_env_var *init_env(char **envp);
 char *get_env_value(t_env_var *env, const char *key);
 void set_env_value(t_env_var **env, const char *key, const char *value);

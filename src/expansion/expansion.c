@@ -6,27 +6,26 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/01/27 11:21:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/19 20:01:34 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
-// Global variable to track last command exit status
-int g_last_exit_status = 0;
+// No global variables - pass as parameters
 
 /**
  * Simple function to expand a single environment variable
  * Returns the value of the environment variable or empty string if not found
  */
-char *expand_env_value(const char *var_name)
+char *expand_env_value(const char *var_name, t_env_var *env_vars)
 {
     char *value;
 
     if (!var_name)
         return (ft_strdup(""));
 
-    value = get_env_value(g_env_vars, var_name);
+    value = get_env_value(env_vars, var_name);
     if (value)
         return (ft_strdup(value));
 
@@ -36,9 +35,9 @@ char *expand_env_value(const char *var_name)
 /**
  * Get the value for $? (exit status)
  */
-char *get_exit_status_value(void)
+char *get_exit_status_value(int exit_status)
 {
-    return (ft_itoa(g_last_exit_status));
+    return (ft_itoa(exit_status));
 }
 
 /**
@@ -47,7 +46,7 @@ char *get_exit_status_value(void)
  * - TK_DOUBLE_QUOTE: DO expansion
  * - TK_WORD: DO expansion
  */
-char *expand_token_variable(const char *str, t_tkntype type)
+char *expand_token_variable(const char *str, t_tkntype type, t_env_var *env_vars, int exit_status)
 {
     // Don't expand variables inside single quotes
     if (type == TK_SINGLE_QUOTE)
@@ -55,7 +54,7 @@ char *expand_token_variable(const char *str, t_tkntype type)
 
     // Expand variables in double quotes and regular words
     if (type == TK_DOUBLE_QUOTE || type == TK_WORD)
-        return (expand_variables_in_arg(str));
+        return (expand_variables_in_arg(str, env_vars, exit_status));
 
     // For other token types, return copy
     return (ft_strdup(str));
@@ -65,7 +64,7 @@ char *expand_token_variable(const char *str, t_tkntype type)
  * Expand variables in a single argument
  * Handles $VAR and $? syntax
  */
-char *expand_variables_in_arg(const char *arg)
+char *expand_variables_in_arg(const char *arg, t_env_var *env_vars, int exit_status)
 {
     char *result;
     char *pos;
@@ -92,7 +91,7 @@ char *expand_variables_in_arg(const char *arg)
     // Check for special $? case
     if (*var_start == '?')
     {
-        var_value = get_exit_status_value();
+        var_value = get_exit_status_value(exit_status);
         var_end = var_start + 1;
     }
     else
@@ -108,7 +107,7 @@ char *expand_variables_in_arg(const char *arg)
         ft_strlcpy(var_name, var_start, var_end - var_start + 1);
 
         // Get variable value
-        var_value = expand_env_value(var_name);
+        var_value = expand_env_value(var_name, env_vars);
         free(var_name);
     }
 
@@ -140,7 +139,7 @@ char *expand_variables_in_arg(const char *arg)
  * Create a new argument array with expanded variables
  * This is safe because we allocate our own memory
  */
-static char **create_expanded_args(t_command *cmd)
+static char **create_expanded_args(t_command *cmd, t_env_var *env_vars, int exit_status)
 {
     char **new_args;
     char *expanded;
@@ -159,7 +158,7 @@ static char **create_expanded_args(t_command *cmd)
     {
         if (ft_strchr(cmd->args[i], '$'))
         {
-            expanded = expand_variables_in_arg(cmd->args[i]);
+            expanded = expand_variables_in_arg(cmd->args[i], env_vars, exit_status);
             new_args[i] = expanded ? expanded : ft_strdup(cmd->args[i]);
         }
         else
@@ -180,7 +179,7 @@ static char **create_expanded_args(t_command *cmd)
  * Expand variables in all arguments of a command
  * Safe version that creates new memory for expanded args
  */
-void expand_command_variables(t_command *cmd)
+void expand_command_variables(t_command *cmd, t_env_var *env_vars, int exit_status)
 {
     char **expanded_args;
     char *expanded_name;
@@ -191,7 +190,7 @@ void expand_command_variables(t_command *cmd)
     // Expand arguments if needed
     if (cmd->args)
     {
-        expanded_args = create_expanded_args(cmd);
+        expanded_args = create_expanded_args(cmd, env_vars, exit_status);
         if (expanded_args)
         {
             // Replace the args array (don't free original - it belongs to tokens)

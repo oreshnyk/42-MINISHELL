@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/10 20:06:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 11:32:49 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/19 20:01:34 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,9 +18,9 @@
  * Supports relative paths, absolute paths, ~ (home), and no arguments (go to home)
  */
 
-static char *get_home_directory(void)
+static char *get_home_directory(t_env_var *env_vars)
 {
-    char *home = getenv("HOME");
+    char *home = get_env_value(env_vars, "HOME");
     if (!home)
     {
         print_error("cd: HOME not set");
@@ -29,12 +29,12 @@ static char *get_home_directory(void)
     return (home);
 }
 
-static char *resolve_path(char *path)
+static char *resolve_path(char *path, t_env_var *env_vars)
 {
     // Handle ~ expansion to HOME directory
     if (path && path[0] == '~')
     {
-        char *home = get_home_directory();
+        char *home = get_home_directory(env_vars);
         if (!home)
             return (NULL);
 
@@ -51,7 +51,7 @@ static char *resolve_path(char *path)
     return (ft_strdup(path));
 }
 
-int builtin_cd(t_command *cmd)
+int builtin_cd(t_command *cmd, t_env_var **env_vars)
 {
     char *target_dir;
     char *resolved_path;
@@ -66,7 +66,7 @@ int builtin_cd(t_command *cmd)
     // No arguments - go to HOME
     if (!cmd->args[1])
     {
-        target_dir = get_home_directory();
+        target_dir = get_home_directory(*env_vars);
         if (!target_dir)
             return (1);
         resolved_path = ft_strdup(target_dir);
@@ -74,7 +74,7 @@ int builtin_cd(t_command *cmd)
     else
     {
         // Resolve the given path (handle ~ expansion)
-        resolved_path = resolve_path(cmd->args[1]);
+        resolved_path = resolve_path(cmd->args[1], *env_vars);
     }
 
     if (!resolved_path)
