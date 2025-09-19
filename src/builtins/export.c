@@ -68,6 +68,10 @@ static char *extract_var_value(const char *arg)
 
 static int set_env_variable(const char *name, const char *value)
 {
+    // Set in our internal environment
+    set_env_value(&g_env_vars, name, value ? value : "");
+    
+    // Also set in system environment for child processes
     if (setenv(name, value ? value : "", 1) != 0)
     {
         ft_putstr_fd("minishell: export: ", STDERR_FILENO);
@@ -81,15 +85,16 @@ static int set_env_variable(const char *name, const char *value)
 
 static void print_exported_vars(void)
 {
-    char **env;
-    int i = 0;
+    t_env_var *current = g_env_vars;
 
-    env = environ;
-    while (env && env[i])
+    while (current)
     {
         ft_putstr_fd("declare -x ", STDOUT_FILENO);
-        ft_putendl_fd(env[i], STDOUT_FILENO);
-        i++;
+        ft_putstr_fd(current->key, STDOUT_FILENO);
+        ft_putstr_fd("=\"", STDOUT_FILENO);
+        ft_putstr_fd(current->value, STDOUT_FILENO);
+        ft_putendl_fd("\"", STDOUT_FILENO);
+        current = current->next;
     }
 }
 

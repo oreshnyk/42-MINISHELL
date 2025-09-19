@@ -52,6 +52,14 @@ typedef struct s_command
     struct s_command *next; // Next command (for pipes)
 } t_command;
 
+// Environment variable structure
+typedef struct s_env_var
+{
+    char *key;
+    char *value;
+    struct s_env_var *next;
+} t_env_var;
+
 // Token structure for lexer
 typedef enum e_tkntype
 {
@@ -110,7 +118,7 @@ int builtin_exit(t_command *cmd);
 
 /* Variable expansion */
 extern int g_last_exit_status;
-char *get_env_value(const char *var_name);
+char *expand_env_value(const char *var_name);
 char *get_exit_status_value(void);
 char *expand_token_variable(const char *str, t_tkntype type);
 char *expand_variables_in_arg(const char *arg);
@@ -125,7 +133,15 @@ int get_received_signal(void);
 void reset_received_signal(void);
 void show_signal_handlers_status(void);
 
-/* TODO: Add environment utilities prototypes */
+/* Environment variable management */
+extern t_env_var *g_env_vars;
+t_env_var *init_env(char **envp);
+char *get_env_value(t_env_var *env, const char *key);
+void set_env_value(t_env_var **env, const char *key, const char *value);
+void unset_env_value(t_env_var **env, const char *key);
+void free_env(t_env_var *env);
+char **env_to_array(t_env_var *env);
+
 /* TODO: Add error handling prototypes */
 // Utilities
 void free_tokens(t_token **tokens);
