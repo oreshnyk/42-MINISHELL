@@ -13,16 +13,7 @@
 #include "../../includes/minishell.h"
 
 /*
- * Environment variable utilities
- * Helper functions for managing environment variables
- */
-
-// Global environment variable list
-t_env_var *g_env_vars = NULL;
-
-/*
  * Initialize environment variable list from envp
- * Creates a linked list copy of the environment variables
  */
 t_env_var *init_env(char **envp)
 {
@@ -45,7 +36,6 @@ t_env_var *init_env(char **envp)
                 return (NULL);
             }
 
-            // Extract key and value
             size_t key_len = equals_pos - envp[i];
             new_var->key = ft_substr(envp[i], 0, key_len);
             new_var->value = ft_strdup(equals_pos + 1);
@@ -62,7 +52,6 @@ t_env_var *init_env(char **envp)
                 return (NULL);
             }
 
-            // Add to list
             if (!env_list)
             {
                 env_list = new_var;
@@ -102,8 +91,6 @@ char *get_env_value(t_env_var *env, const char *key)
 
 /*
  * Set or modify an environment variable
- * If the variable exists, update its value
- * If it doesn't exist, create a new one
  */
 void set_env_value(t_env_var **env, const char *key, const char *value)
 {
@@ -112,13 +99,11 @@ void set_env_value(t_env_var **env, const char *key, const char *value)
     if (!key)
         return;
 
-    // Search for existing variable
     while (current)
     {
         if (ft_strncmp(current->key, key, ft_strlen(key)) == 0 
             && ft_strlen(current->key) == ft_strlen(key))
         {
-            // Update existing variable
             free(current->value);
             current->value = ft_strdup(value ? value : "");
             return;
@@ -126,7 +111,6 @@ void set_env_value(t_env_var **env, const char *key, const char *value)
         current = current->next;
     }
 
-    // Create new variable
     t_env_var *new_var = malloc(sizeof(t_env_var));
     if (!new_var)
         return;
@@ -164,13 +148,11 @@ void unset_env_value(t_env_var **env, const char *key)
         if (ft_strncmp(current->key, key, ft_strlen(key)) == 0 
             && ft_strlen(current->key) == ft_strlen(key))
         {
-            // Remove from list
             if (prev)
                 prev->next = current->next;
             else
                 *env = current->next;
 
-            // Free memory
             free(current->key);
             free(current->value);
             free(current);
@@ -209,29 +191,25 @@ char **env_to_array(t_env_var *env)
     int count = 0;
     int i = 0;
 
-    // Count variables
     while (current)
     {
         count++;
         current = current->next;
     }
 
-    // Allocate array
     char **env_array = malloc(sizeof(char *) * (count + 1));
     if (!env_array)
         return (NULL);
 
-    // Fill array
     current = env;
     while (current && i < count)
     {
         size_t key_len = ft_strlen(current->key);
         size_t value_len = ft_strlen(current->value);
-        env_array[i] = malloc(key_len + value_len + 2); // +2 for '=' and '\0'
+        env_array[i] = malloc(key_len + value_len + 2);
         
         if (!env_array[i])
         {
-            // Free previously allocated strings
             while (--i >= 0)
                 free(env_array[i]);
             free(env_array);
