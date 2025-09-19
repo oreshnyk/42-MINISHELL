@@ -87,7 +87,7 @@ static char *find_command_path(char *cmd)
 /**
  * Execute commands - main entry point
  */
-int execute_commands(t_command *cmds)
+int execute_commands(t_command *cmds, t_env_var **env_vars, int *exit_status)
 {
     int result;
 

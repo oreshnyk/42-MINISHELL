@@ -88,12 +88,14 @@ int main(int argc, char **argv, char **envp)
     (void)argv;
 
     char *input;
-
+    t_env_var *env_vars = NULL;
+    int exit_status = 0;
+    
     ft_putendl_fd("Welcome to Minishell!", STDOUT_FILENO);
 
     // Initialize shell environment
-    g_env_vars = init_env(envp);
-    if (!g_env_vars)
+    env_vars = init_env(envp);
+    if (!env_vars)
     {
         ft_putendl_fd("minishell: failed to initialize environment", STDERR_FILENO);
         return (1);
@@ -124,6 +126,7 @@ int main(int argc, char **argv, char **envp)
         }
         if (*input)
             add_history(input);
+
         // Tokenizer usage
         tokens = tokenize(input);
         if (tokens)
@@ -142,7 +145,7 @@ int main(int argc, char **argv, char **envp)
                 // Execute commands with redirections and pipes
                 if (cmds)
                 {
-                    execute_commands(cmds);
+                    execute_commands(cmds, &env_vars, &exit_status);
                 }
 
                 // Free commands
@@ -152,8 +155,6 @@ int main(int argc, char **argv, char **envp)
                     t_command *next = cur->next;
                     if (cur->args)
                         free(cur->args);
-                    // Note: Don't free name, infile, outfile as they point to token strings
-                    // which will be freed when we free tokens
                     free(cur);
                     cur = next;
                 }
@@ -165,9 +166,10 @@ int main(int argc, char **argv, char **envp)
             ft_putendl_fd("minishell: syntax error", STDERR_FILENO);
         free(input);
     }
+    
     // Cleanup and exit
-    free_env(g_env_vars);
-    g_env_vars = NULL;
+    free_env(env_vars);
+    env_vars = NULL;
 
     return (0);
 }
