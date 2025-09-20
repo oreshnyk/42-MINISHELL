@@ -94,8 +94,15 @@ t_token **tokenize(char *input);
 t_command *parse_commands(t_token **tokens);
 bool check_syntax_errors(t_token **tokens);
 
+/* Lexer - basic functions */
+int count_tokens(char *input);
+t_token *create_redirect_token(char *input, int *i, int len, t_tkntype type);
+t_token *handle_word_token(char *input, int *i);
+t_token *handle_quote_token(char *input, int *i);
+void free_tokens(t_token **tokens);
+
 /* TODO: Add execution function prototypes */
-int execute_commands(t_command *cmds, t_env_var **env_vars, int *exit_status);
+int execute_commands(t_command *cmds, t_env_var **env_vars);
 int execute_single_command(t_command *cmd);
 int execute_single_command_with_env(t_command *cmd, t_env_var **env_vars);
 int execute_builtin(t_command *cmd);
@@ -135,6 +142,8 @@ void expand_command_variables(t_command *cmd, t_env_var *env_vars, int exit_stat
 /* Signal handling */
 void setup_signal_handlers(void);
 void reset_signal_handlers(void);
+void restore_sigint_handler(void);
+void set_sigint_child_handler(void);
 int get_received_signal(void);
 void reset_received_signal(void);
 void show_signal_handlers_status(void);

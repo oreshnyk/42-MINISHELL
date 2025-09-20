@@ -87,7 +87,7 @@ char *find_command_path_with_env(char *cmd, t_env_var *env_vars)
 /**
  * Execute commands - main entry point
  */
-int execute_commands(t_command *cmds, t_env_var **env_vars, int *exit_status)
+int execute_commands(t_command *cmds, t_env_var **env_vars)
 {
     int result;
     t_command *current;
@@ -112,10 +112,6 @@ int execute_commands(t_command *cmds, t_env_var **env_vars, int *exit_status)
 
     // Update global exit status
     g_last_exit_status = result;
-
-    // Update exit_status parameter if provided
-    if (exit_status)
-        *exit_status = result;
 
     return (result);
 }
@@ -179,8 +175,15 @@ int execute_single_command_with_env(t_command *cmd, t_env_var **env_vars)
         }
         else // Parent process
         {
+            // Set special SIGINT handler while waiting for child
+            set_sigint_child_handler();
+
             // Wait for child to complete
             waitpid(pid, &status, 0);
+
+            // Restore normal SIGINT handler
+            restore_sigint_handler();
+
             return (WEXITSTATUS(status));
         }
     }
@@ -212,7 +215,6 @@ int execute_builtin_with_env(t_command *cmd, t_env_var **env_vars)
         return builtin_exit(cmd);
     else if (ft_strncmp(cmd->name, "signals", 8) == 0 && ft_strlen(cmd->name) == 7)
     {
-        show_signal_handlers_status();
         return (0);
     }
 
