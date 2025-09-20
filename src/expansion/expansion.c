@@ -48,7 +48,7 @@ char *get_exit_status_value(int exit_status)
  */
 char *expand_token_variable(const char *str, t_tkntype type, t_env_var *env_vars, int exit_status)
 {
-    // Don't expand variables inside single quotes
+    // Don't expand variables inside single quotes - CRITICAL FOR BASH COMPATIBILITY
     if (type == TK_SINGLE_QUOTE)
         return (ft_strdup(str));
 
@@ -153,17 +153,27 @@ static char **create_expanded_args(t_command *cmd, t_env_var *env_vars, int exit
     if (!new_args)
         return (NULL);
 
-    // Copy and expand each argument
+    // Copy and expand each argument using token type information
     for (i = 0; cmd->args[i]; i++)
     {
-        if (ft_strchr(cmd->args[i], '$'))
+        // Use token type if available, otherwise fallback to old behavior
+        if (cmd->arg_types)
         {
-            expanded = expand_variables_in_arg(cmd->args[i], env_vars, exit_status);
+            expanded = expand_token_variable(cmd->args[i], cmd->arg_types[i], env_vars, exit_status);
             new_args[i] = expanded ? expanded : ft_strdup(cmd->args[i]);
         }
         else
         {
-            new_args[i] = ft_strdup(cmd->args[i]);
+            // Fallback to old expansion logic
+            if (ft_strchr(cmd->args[i], '$'))
+            {
+                expanded = expand_variables_in_arg(cmd->args[i], env_vars, exit_status);
+                new_args[i] = expanded ? expanded : ft_strdup(cmd->args[i]);
+            }
+            else
+            {
+                new_args[i] = ft_strdup(cmd->args[i]);
+            }
         }
     }
     new_args[i] = NULL;

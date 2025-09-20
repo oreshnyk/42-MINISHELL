@@ -158,6 +158,8 @@ int main(int argc, char **argv, char **envp)
 
 		    }
                         free(cur->args);
+                    if (cur->arg_types)
+                        free(cur->arg_types);
                     free(cur);
                     cur = next;
                 }

@@ -44,7 +44,8 @@ UTILS_SRCS = $(SRC_DIR)/utils/signals.c \
              $(SRC_DIR)/utils/env_utils.c \
              $(SRC_DIR)/utils/print_log_error.c
 
-EXPANSION_SRCS = $(SRC_DIR)/expansion/expansion.c
+EXPANSION_SRCS = $(SRC_DIR)/expansion/expansion.c \
+                 $(SRC_DIR)/expansion/expansion_fixed.c
 
 # All source files
 SRCS = $(MAIN_SRCS) $(PARSER_SRCS) $(EXEC_SRCS) $(BUILTIN_SRCS) $(UTILS_SRCS) $(EXPANSION_SRCS)

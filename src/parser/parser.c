@@ -32,6 +32,13 @@ static t_command *create_command(void)
         free(cmd);
         return NULL;
     }
+    cmd->arg_types = malloc(sizeof(t_tkntype) * 64); // Track token types for each arg
+    if (!cmd->arg_types)
+    {
+        free(cmd->args);
+        free(cmd);
+        return NULL;
+    }
     cmd->argc = 0;
     cmd->next = NULL;
     cmd->infile = NULL;
@@ -69,7 +76,9 @@ static int fill_command_args(t_command *cmd, t_token **tokens, int start)
                 cmd->name = token_str;
                 cmd->is_builtin = is_builtin_cmd(cmd->name);
             }
-            cmd->args[cmd->argc++] = token_str;
+            cmd->args[cmd->argc] = token_str;
+            cmd->arg_types[cmd->argc] = tokens[i]->type; // Store token type for proper expansion
+            cmd->argc++;
         }
         else if (tokens[i]->type == TK_REDIRECT_IN)
         {

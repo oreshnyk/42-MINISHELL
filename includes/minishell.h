@@ -42,11 +42,26 @@
 
 /* Data structures */
 
+// Token structure for lexer
+typedef enum e_tkntype
+{
+    TK_WORD,            // word / argument
+    TK_PIPE,            // |
+    TK_REDIRECT_IN,     // <
+    TK_REDIRECT_OUT,    // >
+    TK_REDIRECT_APPEND, // >>
+    TK_HEREDOC,         // <<
+    TK_SINGLE_QUOTE,    // '
+    TK_DOUBLE_QUOTE     // "
+                        // Add more types as needed
+} t_tkntype;
+
 // Command structure for parser
 typedef struct s_command
 {
     char *name;             // Command name (e.g., "ls")
     char **args;            // Arguments (args[0] = name)
+    t_tkntype *arg_types;   // Token types for each argument (for proper expansion)
     int argc;               // Number of arguments
     char *infile;           // For < or <<
     char *outfile;          // For > or >>
@@ -63,20 +78,6 @@ typedef struct s_env_var
     char *value;
     struct s_env_var *next;
 } t_env_var;
-
-// Token structure for lexer
-typedef enum e_tkntype
-{
-    TK_WORD,            // word / argument
-    TK_PIPE,            // |
-    TK_REDIRECT_IN,     // <
-    TK_REDIRECT_OUT,    // >
-    TK_REDIRECT_APPEND, // >>
-    TK_HEREDOC,         // <<
-    TK_SINGLE_QUOTE,    // '
-    TK_DOUBLE_QUOTE     // "
-                        // Add more types as needed
-} t_tkntype;
 
 typedef struct s_token
 {
@@ -130,6 +131,7 @@ char *get_exit_status_value(int exit_status);
 char *expand_token_variable(const char *str, t_tkntype type, t_env_var *env_vars, int exit_status);
 char *expand_variables_in_arg(const char *arg, t_env_var *env_vars, int exit_status);
 void expand_command_variables(t_command *cmd, t_env_var *env_vars, int exit_status);
+void expand_command_variables_fixed(t_command *cmd, t_token **tokens, t_env_var *env_vars, int exit_status);
 
 /* Utils */
 /* Signal handling */
