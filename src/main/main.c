@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: frubio-i <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/20 10:20:00 by olreshet         ###   ########.fr       */
+/*   Created: 2025/09/20 22:03:37 by frubio-i          #+#    #+#             */
+/*   Updated: 2025/09/20 22:03:40 by frubio-i         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,7 +91,6 @@ int main(int argc, char **argv, char **envp)
 
     char *input;
     t_env_var *env_vars = NULL;
-    int exit_status = 0;
 
     ft_putendl_fd("Welcome to Minishell!", STDOUT_FILENO);
 
@@ -132,7 +131,10 @@ int main(int argc, char **argv, char **envp)
 
             // Syntax error protection
             if (check_syntax_errors(tokens))
+            {
                 ft_putendl_fd("minishell: syntax error", STDERR_FILENO);
+                g_last_exit_status = 2; // Solo esta línea
+            }
             else
             {
                 // Parse tokens into commands
@@ -142,7 +144,7 @@ int main(int argc, char **argv, char **envp)
                 // Execute commands with redirections and pipes
                 if (cmds)
                 {
-                    execute_commands(cmds, &env_vars, &exit_status);
+                    execute_commands(cmds, &env_vars); // Sin &exit_status
                 }
 
                 // Free commands
@@ -151,12 +153,6 @@ int main(int argc, char **argv, char **envp)
                 {
                     t_command *next = cur->next;
                     if (cur->args)
-		    {
-			    int i = 0;
-			    while (cur->args[i])
-				free(cur->args[i++]);
-
-		    }
                         free(cur->args);
                     if (cur->arg_types)
                         free(cur->arg_types);
@@ -168,7 +164,10 @@ int main(int argc, char **argv, char **envp)
             free_tokens(tokens);
         }
         else
+        {
             ft_putendl_fd("minishell: syntax error", STDERR_FILENO);
+            g_last_exit_status = 2; // Solo esta línea
+        }
         free(input);
     }
 

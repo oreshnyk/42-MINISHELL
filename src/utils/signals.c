@@ -25,6 +25,9 @@ static void handle_sigint(int signum)
 {
     (void)signum;
 
+    // Update exit status to 130 when Ctrl+C is pressed
+    g_last_exit_status = 130;
+
     // Write newline (async-signal-safe)
     write(STDOUT_FILENO, "\n", 1);
 
@@ -35,13 +38,17 @@ static void handle_sigint(int signum)
 }
 
 /**
- * Signal handler for SIGQUIT (Ctrl+\)
- * Should have no effect (ignore the signal)
+ * Signal handler for SIGINT when child is running
+ * Just writes newline, no prompt redisplay
  */
-static void handle_sigquit(int signum)
+static void handle_sigint_child(int signum)
 {
-    // Do nothing - signal should be completely ignored
     (void)signum;
+
+    // Update exit status to 130 when child is interrupted
+    g_last_exit_status = 130;
+
+    write(STDOUT_FILENO, "\n", 1);
 }
 
 /**
@@ -53,8 +60,16 @@ void setup_signal_handlers(void)
     // Setup SIGINT handler (Ctrl+C)
     signal(SIGINT, handle_sigint);
 
-    // Setup SIGQUIT handler (Ctrl+\) - ignore it
-    signal(SIGQUIT, handle_sigquit);
+    // Setup SIGQUIT to be completely ignored (Ctrl+\)
+    signal(SIGQUIT, SIG_IGN);
+}
+
+/**
+ * Set SIGINT handler for when child process is running
+ */
+void set_sigint_child_handler(void)
+{
+    signal(SIGINT, handle_sigint_child);
 }
 
 /**
@@ -68,31 +83,18 @@ void reset_signal_handlers(void)
 }
 
 /**
+ * Restore SIGINT handler after waiting for child process
+ */
+void restore_sigint_handler(void)
+{
+    signal(SIGINT, handle_sigint);
+}
+
+/**
  * Get the last received signal number
  * Since we no longer track signals, this always returns 0
  */
 int get_received_signal(void)
 {
     return (0);
-}
-
-/**
- * Reset the received signal number
- * No-op since we don't track signals anymore
- */
-void reset_received_signal(void)
-{
-    // No-op
-}
-
-/**
- * Test function to verify signal handlers are installed
- * Shows the signal handling configuration
- */
-void show_signal_handlers_status(void)
-{
-    ft_putendl_fd("Signal handlers configured:", STDOUT_FILENO);
-    ft_putendl_fd("  SIGINT (Ctrl+C): Custom handler - will display new line", STDOUT_FILENO);
-    ft_putendl_fd("  SIGQUIT (Ctrl+\\): Custom handler - will be ignored", STDOUT_FILENO);
-    ft_putendl_fd("  EOF (Ctrl+D): Handled by readline - will exit minishell", STDOUT_FILENO);
 }

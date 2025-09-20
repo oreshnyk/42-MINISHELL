@@ -24,7 +24,6 @@ MAIN_SRCS = $(SRC_DIR)/main/main.c
 
 PARSER_SRCS = $(SRC_DIR)/parser/lexer.c \
               $(SRC_DIR)/parser/parser.c \
-              $(SRC_DIR)/parser/expand/expand.c \
               $(SRC_DIR)/parser/check_syntax.c \
               $(SRC_DIR)/parser/tokenizer.c
 
@@ -77,7 +76,6 @@ $(OBJ_DIR):
 	@mkdir -p $(OBJ_DIR)
 	@mkdir -p $(OBJ_DIR)/main
 	@mkdir -p $(OBJ_DIR)/parser
-	@mkdir -p $(OBJ_DIR)/parser/expand
 	@mkdir -p $(OBJ_DIR)/execution
 	@mkdir -p $(OBJ_DIR)/builtins
 	@mkdir -p $(OBJ_DIR)/utils

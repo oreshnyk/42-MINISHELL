@@ -18,17 +18,20 @@
  */
 int builtin_echo(t_command *cmd)
 {
-    int i = 1; // Start after "echo"
-    bool print_newline = true;
+    int i = 1;
+    bool newline = true;
 
-    // Check for -n flag
-    if (cmd->args[1] && ft_strncmp(cmd->args[1], "-n", 3) == 0 && ft_strlen(cmd->args[1]) == 2)
+    if (!cmd || !cmd->args)
+        return (0);
+
+    // Process all consecutive -n flags
+    while (cmd->args[i] && ft_strncmp(cmd->args[i], "-n", 3) == 0 && ft_strlen(cmd->args[i]) == 2)
     {
-        print_newline = false;
-        i = 2; // Skip -n
+        newline = false;
+        i++;
     }
 
-    // Print arguments separated by spaces
+    // Print remaining arguments
     while (cmd->args[i])
     {
         ft_putstr_fd(cmd->args[i], STDOUT_FILENO);
@@ -37,8 +40,8 @@ int builtin_echo(t_command *cmd)
         i++;
     }
 
-    // Print newline unless -n was specified
-    if (print_newline)
+    // Print newline if not suppressed
+    if (newline)
         ft_putchar_fd('\n', STDOUT_FILENO);
 
     return (0);
