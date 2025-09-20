@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 09:52:06 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/20 10:20:00 by olreshet         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -151,6 +151,12 @@ int main(int argc, char **argv, char **envp)
                 {
                     t_command *next = cur->next;
                     if (cur->args)
+		    {
+			    int i = 0;
+			    while (cur->args[i])
+				free(cur->args[i++]);
+
+		    }
                         free(cur->args);
                     free(cur);
                     cur = next;
