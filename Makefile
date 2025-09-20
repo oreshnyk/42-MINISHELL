@@ -56,7 +56,12 @@ OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 CC = cc
 CFLAGS = -Wall -Wextra -Werror -g
 INCLUDES = -I$(INCLUDE_DIR) -I$(LIBFT_DIR)
-LIBS = -L$(LIBFT_DIR) -lft -lreadline
+
+# Readline configuration
+READLINE_PREFIX = $(shell brew --prefix readline)
+CFLAGS += -I$(READLINE_PREFIX)/include
+LDFLAGS = -L$(READLINE_PREFIX)/lib
+LIBS = -L$(LIBFT_DIR) -lft $(LDFLAGS) -lreadline
 
 # Colors for output
 GREEN = \033[0;32m
