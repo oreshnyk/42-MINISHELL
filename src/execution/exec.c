@@ -17,9 +17,6 @@
  * Handles execution of external commands
  */
 
-// Global environment variable for execve (should be set from main's envp)
-extern char **environ;
-
 // Global exit status variable
 int g_last_exit_status = 0;
 
