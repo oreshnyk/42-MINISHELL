@@ -80,7 +80,8 @@ static int	process_exit_args(t_command *cmd)
 		ft_putstr_fd("minishell: exit: ", STDERR_FILENO);
 		ft_putstr_fd(cmd->args[1], STDERR_FILENO);
 		ft_putendl_fd(": numeric argument required", STDERR_FILENO);
-		exit(2);
+		g_last_exit_status = 2;
+		return (-1);
 	}
 	return (get_exit_code(cmd->args[1]));
 }
@@ -93,5 +94,8 @@ int	builtin_exit(t_command *cmd)
 	ft_putendl_fd("exit", STDERR_FILENO);
 	if (cmd->args[1])
 		exit_code = process_exit_args(cmd);
-	exit(exit_code);
+	if (exit_code == -1)
+		return (-1);
+	g_last_exit_status = exit_code;
+	return (-1);
 }

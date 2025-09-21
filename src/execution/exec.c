@@ -29,19 +29,23 @@ static void	expand_all_commands(t_command *cmds, t_env_var *env_vars)
 int	execute_commands(t_command *cmds, t_env_var **env_vars)
 {
 	int			result;
-	t_env_var	*env;
+	t_command	*current;
 
 	if (!cmds)
 		return (0);
-	env = NULL;
-	if (env_vars)
-		env = *env_vars;
-	expand_all_commands(cmds, env);
+	current = cmds;
+	while (current)
+	{
+		expand_command_variables(current, env_vars ? *env_vars : NULL,
+			g_last_exit_status);
+		current = current->next;
+	}
 	if (cmds->next)
 		result = execute_piped_commands(cmds, env_vars);
 	else
 		result = execute_single_command_with_env(cmds, env_vars);
-	g_last_exit_status = result;
+	if (result != -1)
+		g_last_exit_status = result;
 	return (result);
 }
 
