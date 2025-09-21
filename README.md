@@ -1,5 +1,5 @@
-# 42-MINISHELL
-42 Project - Minishell
+
+# 42 Project - Minishell
 
 ## Project Progress: 100% Complete
 
@@ -232,3 +232,13 @@ make help   # Show available targets
 - [x] ✅ Dividir código en funciones limpias y reutilizables
 - [x] ✅ Documentar funciones clave (`///`, comentarios)
 - [x] Eliminar funciones no utilizadas o debugging
+
+# 👥 Integrantes del Proyecto
+
+| Nombre           | GitHub                                       | LinkedIn                                         |
+|------------------|----------------------------------------------|--------------------------------------------------|
+| Kiko | [@krub-dev](https://github.com/krub-dev)     | [Kiko](https://linkedin.com/in/krub) |
+| Oleksii      | [@oreshnyk](https://github.com/oreshnyk)     | [Oleksii](https://es.linkedin.com/in/oleksii-reshetnyk) |
+
+> Proyecto realizado como parte del Common Core 42.  
+> ¡Gracias por revisar nuestro trabajo!
