@@ -110,16 +110,32 @@ int execute_builtin(t_command *cmd);
 int execute_builtin_with_env(t_command *cmd, t_env_var **env_vars);
 int execute_external(t_command *cmd, t_env_var *env_vars);
 char *find_command_path_with_env(char *cmd, t_env_var *env_vars);
+void handle_child_process(t_command *cmd, t_env_var **env_vars);
+int wait_for_child(pid_t pid);
+int exec_builtin_cmd(t_command *cmd, t_env_var **env_vars, t_env_var *env);
+int exec_path_and_env(char *cmd_path, t_command *cmd, char **env_array);
+char *search_in_paths(char **paths, char *cmd);
+void free_paths_array(char **paths);
 
 /* TODO: Add pipe function prototypes */
 int execute_piped_commands(t_command *cmds, t_env_var **env_vars);
 int setup_pipes(t_command *cmds);
+int exec_pipe_loop(t_command *cmds, t_env_var **env_vars, pid_t *pids, int cnt);
+void handle_child_pipes(int prev_pipe_read, int *pipefd, t_command *cur);
+void execute_command_in_child(t_command *cur, t_env_var **env_vars);
+int wait_for_all_children(pid_t *pids, int cmd_count);
+pid_t *allocate_pids(int cmd_count);
+int create_pipe_if_needed(t_command *cur, int *pipefd);
+int fork_process(void);
+void handle_parent_pipes(int prev_pipe_read, int *pipefd, t_command *cur);
+int get_new_prev_pipe_read(int *pipefd, t_command *cur);
 
 /* TODO: Add redirection function prototypes */
 int handle_redirections(t_command *cmd);
 int handle_input_redirection(t_command *cmd);
 int handle_output_redirection(t_command *cmd);
 int handle_heredoc(t_command *cmd);
+void handle_heredoc_loop(int *pipefd, char *delimiter);
 
 /* Builtins */
 int builtin_echo(t_command *cmd);

@@ -17,21 +17,19 @@
  * Prints the current working directory
  */
 
-int builtin_pwd(t_command *cmd)
+int	builtin_pwd(t_command *cmd)
 {
-    char *cwd;
-    char buffer[PATH_MAX];
+	char	*cwd;
+	char	buffer[PATH_MAX];
 
-    (void)cmd; // pwd doesn't use arguments
-
-    cwd = getcwd(buffer, sizeof(buffer));
-    if (!cwd)
-    {
-        ft_putstr_fd("minishell: pwd: ", STDERR_FILENO);
-        ft_putendl_fd(strerror(errno), STDERR_FILENO);
-        return (1);
-    }
-
-    ft_putendl_fd(cwd, STDOUT_FILENO);
-    return (0);
+	(void)cmd;
+	cwd = getcwd(buffer, sizeof(buffer));
+	if (!cwd)
+	{
+		ft_putstr_fd("minishell: pwd: ", STDERR_FILENO);
+		ft_putendl_fd(strerror(errno), STDERR_FILENO);
+		return (1);
+	}
+	ft_putendl_fd(cwd, STDOUT_FILENO);
+	return (0);
 }

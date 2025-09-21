@@ -16,33 +16,35 @@
  * Built-in command: echo
  * Prints arguments to stdout with optional -n flag
  */
-int builtin_echo(t_command *cmd)
+static int	check_n_flag(char *arg)
 {
-    int i = 1;
-    bool newline = true;
+	if (ft_strncmp(arg, "-n", 3) == 0 && ft_strlen(arg) == 2)
+		return (1);
+	return (0);
+}
 
-    if (!cmd || !cmd->args)
-        return (0);
+int	builtin_echo(t_command *cmd)
+{
+	int		i;
+	bool	newline;
 
-    // Process all consecutive -n flags
-    while (cmd->args[i] && ft_strncmp(cmd->args[i], "-n", 3) == 0 && ft_strlen(cmd->args[i]) == 2)
-    {
-        newline = false;
-        i++;
-    }
-
-    // Print remaining arguments
-    while (cmd->args[i])
-    {
-        ft_putstr_fd(cmd->args[i], STDOUT_FILENO);
-        if (cmd->args[i + 1])
-            ft_putchar_fd(' ', STDOUT_FILENO);
-        i++;
-    }
-
-    // Print newline if not suppressed
-    if (newline)
-        ft_putchar_fd('\n', STDOUT_FILENO);
-
-    return (0);
+	i = 1;
+	newline = true;
+	if (!cmd || !cmd->args)
+		return (0);
+	while (cmd->args[i] && check_n_flag(cmd->args[i]))
+	{
+		newline = false;
+		i++;
+	}
+	while (cmd->args[i])
+	{
+		ft_putstr_fd(cmd->args[i], STDOUT_FILENO);
+		if (cmd->args[i + 1])
+			ft_putchar_fd(' ', STDOUT_FILENO);
+		i++;
+	}
+	if (newline)
+		ft_putchar_fd('\n', STDOUT_FILENO);
+	return (0);
 }

@@ -18,22 +18,18 @@
  * Usage: env
  */
 
-int builtin_env(t_command *cmd, t_env_var *env_vars)
+int	builtin_env(t_command *cmd, t_env_var *env_vars)
 {
-    t_env_var *current = env_vars;
+	t_env_var	*current;
 
-    // env command doesn't take arguments in basic implementation
-    // If arguments are provided, we ignore them (like bash does)
-    (void)cmd;
-
-    // Print all environment variables
-    while (current)
-    {
-        ft_putstr_fd(current->key, STDOUT_FILENO);
-        ft_putstr_fd("=", STDOUT_FILENO);
-        ft_putendl_fd(current->value, STDOUT_FILENO);
-        current = current->next;
-    }
-
-    return (0);
+	current = env_vars;
+	(void)cmd;
+	while (current)
+	{
+		ft_putstr_fd(current->key, STDOUT_FILENO);
+		ft_putstr_fd("=", STDOUT_FILENO);
+		ft_putendl_fd(current->value, STDOUT_FILENO);
+		current = current->next;
+	}
+	return (0);
 }
