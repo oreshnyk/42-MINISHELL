@@ -83,6 +83,28 @@ static void debug_print_tokens(t_token **tokens, char *input)
     }
 }
 */
+void free_command(t_command *cmd)
+{
+    int i = 0;
+    if (!cmd)
+        return;
+    if (cmd->args) {
+        while (cmd->args[i]) {
+            free(cmd->args[i]);
+            i++;
+        }
+        free(cmd->args);
+    }
+    if (cmd->arg_types)
+        free(cmd->arg_types);
+    if (cmd->name)
+        free(cmd->name);
+    if (cmd->infile)
+        free(cmd->infile);
+    if (cmd->outfile)
+        free(cmd->outfile);
+    free(cmd);
+}
 
 int main(int argc, char **argv, char **envp)
 {
@@ -152,11 +174,7 @@ int main(int argc, char **argv, char **envp)
                 while (cur)
                 {
                     t_command *next = cur->next;
-                    if (cur->args)
-                        free(cur->args);
-                    if (cur->arg_types)
-                        free(cur->arg_types);
-                    free(cur);
+                    free_command(cur);
                     cur = next;
                 }
             }
