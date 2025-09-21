@@ -20,7 +20,11 @@ LIBFT_DIR = libft
 OBJ_DIR = obj
 
 # Source files organized by modules
-MAIN_SRCS = $(SRC_DIR)/main/main.c
+MAIN_SRCS = $(SRC_DIR)/main/main.c \
+			$(SRC_DIR)/main/shell_init.c \
+			$(SRC_DIR)/main/shell_loop.c \
+			$(SRC_DIR)/main/shell_process.c \
+			$(SRC_DIR)/main/shell_cleanup.c
 
 PARSER_SRCS = $(SRC_DIR)/parser/lexer.c \
               $(SRC_DIR)/parser/parser.c \
