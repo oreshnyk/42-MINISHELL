@@ -22,10 +22,17 @@ OBJ_DIR = obj
 # Source files organized by modules
 MAIN_SRCS = $(SRC_DIR)/main/main.c
 
-PARSER_SRCS = $(SRC_DIR)/parser/lexer.c \
-              $(SRC_DIR)/parser/parser.c \
+PARSER_SRCS = $(SRC_DIR)/parser/lexer_tokens.c \
+              $(SRC_DIR)/parser/lexer_redirect.c \
+              $(SRC_DIR)/parser/lexer_word.c \
+              $(SRC_DIR)/parser/lexer_quote.c \
+              $(SRC_DIR)/parser/lexer_free.c \
+              $(SRC_DIR)/parser/tokenizer.c \
               $(SRC_DIR)/parser/check_syntax.c \
-              $(SRC_DIR)/parser/tokenizer.c
+              $(SRC_DIR)/parser/parser_command.c \
+              $(SRC_DIR)/parser/parser_redirect.c \
+              $(SRC_DIR)/parser/parser_args.c \
+              $(SRC_DIR)/parser/parser.c
 
 EXEC_SRCS = $(SRC_DIR)/execution/exec.c \
             $(SRC_DIR)/execution/execution_helpers.c \

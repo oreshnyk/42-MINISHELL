@@ -12,35 +12,55 @@
 
 #include "../../includes/minishell.h"
 
-// Checks for syntax errors in the token list.
-// Returns true if a syntax error is found, false otherwise.
-bool check_syntax_errors(t_token **tokens)
+static bool	is_redirect_token(t_tkntype type)
 {
-    int i;
+	return (type == TK_REDIRECT_IN || type == TK_REDIRECT_OUT
+		|| type == TK_HEREDOC || type == TK_REDIRECT_APPEND);
+}
 
-    i = 0;
-    // Empty input: no syntax error
-    if (!tokens || !tokens[0])
-        return (false);
-    // Pipe or redirection at the start: syntax error
-    if (tokens[0]->type == TK_PIPE || tokens[0]->type == TK_REDIRECT_IN || tokens[0]->type == TK_REDIRECT_OUT || tokens[0]->type == TK_HEREDOC || tokens[0]->type == TK_REDIRECT_APPEND)
-        return (true);
-    while (tokens[i])
-    {
-        // Double pipe or pipe at the end: syntax error
-        if (tokens[i]->type == TK_PIPE)
-        {
-            if (!tokens[i + 1] || tokens[i + 1]->type == TK_PIPE)
-                return (true);
-        }
-        // Redirection without a following word: syntax error
-        if (tokens[i]->type == TK_REDIRECT_IN || tokens[i]->type == TK_REDIRECT_OUT || tokens[i]->type == TK_HEREDOC || tokens[i]->type == TK_REDIRECT_APPEND)
-        {
-            if (!tokens[i + 1] || tokens[i + 1]->type != TK_WORD)
-                return (true);
-        }
-        i++;
-    }
-    // No syntax errors found
-    return (false);
+static bool	check_first_token(t_token **tokens)
+{
+	if (!tokens || !tokens[0])
+		return (false);
+	if (tokens[0]->type == TK_PIPE || is_redirect_token(tokens[0]->type))
+		return (true);
+	return (false);
+}
+
+static bool	check_pipe_errors(t_token **tokens, int i)
+{
+	if (tokens[i]->type == TK_PIPE)
+	{
+		if (!tokens[i + 1] || tokens[i + 1]->type == TK_PIPE)
+			return (true);
+	}
+	return (false);
+}
+
+static bool	check_redirect_errors(t_token **tokens, int i)
+{
+	if (is_redirect_token(tokens[i]->type))
+	{
+		if (!tokens[i + 1] || tokens[i + 1]->type != TK_WORD)
+			return (true);
+	}
+	return (false);
+}
+
+bool	check_syntax_errors(t_token **tokens)
+{
+	int	i;
+
+	if (check_first_token(tokens))
+		return (true);
+	i = 0;
+	while (tokens[i])
+	{
+		if (check_pipe_errors(tokens, i))
+			return (true);
+		if (check_redirect_errors(tokens, i))
+			return (true);
+		i++;
+	}
+	return (false);
 }
