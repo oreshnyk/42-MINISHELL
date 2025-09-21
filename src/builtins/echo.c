@@ -12,30 +12,18 @@
 
 #include "../../includes/minishell.h"
 
-/*
- * Built-in command: echo
- * Prints arguments to stdout with optional -n flag
- */
-static int	check_n_flag(char *arg)
-{
-	if (ft_strncmp(arg, "-n", 3) == 0 && ft_strlen(arg) == 2)
-		return (1);
-	return (0);
-}
-
 int	builtin_echo(t_command *cmd)
 {
 	int		i;
-	bool	newline;
+	bool	print_newline;
 
 	i = 1;
-	newline = true;
-	if (!cmd || !cmd->args)
-		return (0);
-	while (cmd->args[i] && check_n_flag(cmd->args[i]))
+	print_newline = true;
+	if (cmd->args[1] && ft_strncmp(cmd->args[1], "-n", 3) == 0
+		&& ft_strlen(cmd->args[1]) == 2)
 	{
-		newline = false;
-		i++;
+		print_newline = false;
+		i = 2;
 	}
 	while (cmd->args[i])
 	{
@@ -44,7 +32,7 @@ int	builtin_echo(t_command *cmd)
 			ft_putchar_fd(' ', STDOUT_FILENO);
 		i++;
 	}
-	if (newline)
+	if (print_newline)
 		ft_putchar_fd('\n', STDOUT_FILENO);
 	return (0);
 }

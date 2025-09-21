@@ -152,9 +152,18 @@ extern int g_last_exit_status;
 char *expand_env_value(const char *var_name, t_env_var *env_vars);
 char *get_exit_status_value(int exit_status);
 char *expand_token_variable(const char *str, t_tkntype type, t_env_var *env_vars, int exit_status);
+char *expand_token_variable_fixed(const char *str, t_tkntype type, t_env_var *env_vars, int exit_status);
 char *expand_variables_in_arg(const char *arg, t_env_var *env_vars, int exit_status);
 void expand_command_variables(t_command *cmd, t_env_var *env_vars, int exit_status);
 void expand_command_variables_fixed(t_command *cmd, t_token **tokens, t_env_var *env_vars, int exit_status);
+char *get_variable_value(char *var_start, char **var_end, t_env_var *env_vars, int exit_status);
+char *build_result(const char *arg, char *pos, char *var_value, char *var_end);
+char **create_expanded_args(t_command *cmd, t_env_var *env_vars, int exit_status);
+void free_old_args(t_command *cmd);
+char *expand_arg_with_token_fixed(char *arg, t_token **tokens, int token_index, t_env_var *env_vars);
+void skip_redirection_tokens_fixed(t_token **tokens, int *token_index);
+int find_first_arg_token_fixed(t_token **tokens);
+void expand_args_loop_fixed(t_command *cmd, t_token **tokens, t_env_var *env_vars, char **new_args);
 
 /* Utils */
 /* Signal handling */
