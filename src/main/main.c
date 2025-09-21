@@ -88,8 +88,10 @@ void free_command(t_command *cmd)
     int i = 0;
     if (!cmd)
         return;
-    if (cmd->args) {
-        while (cmd->args[i]) {
+    if (cmd->args)
+    {
+        while (cmd->args[i])
+        {
             free(cmd->args[i]);
             i++;
         }
@@ -164,9 +166,10 @@ int main(int argc, char **argv, char **envp)
                 // debug_print_commands(cmds); // Debug print commands
 
                 // Execute commands with redirections and pipes
+                int execute_result = 0;
                 if (cmds)
                 {
-                    execute_commands(cmds, &env_vars); // Sin &exit_status
+                    execute_result = execute_commands(cmds, &env_vars);
                 }
 
                 // Free commands
@@ -176,6 +179,14 @@ int main(int argc, char **argv, char **envp)
                     t_command *next = cur->next;
                     free_command(cur);
                     cur = next;
+                }
+
+                // Check if exit was called
+                if (execute_result == -1)
+                {
+                    free_tokens(tokens);
+                    free(input);
+                    break; // Exit the main loop
                 }
             }
             // Free tokens

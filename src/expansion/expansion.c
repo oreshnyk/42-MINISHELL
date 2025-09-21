@@ -203,7 +203,19 @@ void expand_command_variables(t_command *cmd, t_env_var *env_vars, int exit_stat
         expanded_args = create_expanded_args(cmd, env_vars, exit_status);
         if (expanded_args)
         {
-            // Replace the args array (don't free original - it belongs to tokens)
+            // Free the original args array first (but not args[0] if it's cmd->name)
+            int i = 0;
+            while (cmd->args[i])
+            {
+                // Skip freeing args[0] if it's the same as cmd->name
+                if (i > 0 || cmd->args[i] != cmd->name)
+                {
+                    free(cmd->args[i]);
+                }
+                i++;
+            }
+            free(cmd->args);
+            // Replace the args array
             cmd->args = expanded_args;
         }
     }

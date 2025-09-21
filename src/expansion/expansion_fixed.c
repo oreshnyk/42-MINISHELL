@@ -52,9 +52,9 @@ static char **create_expanded_args_fixed(t_command *cmd, t_token **tokens, t_env
 
     // Find the first token that corresponds to the command arguments
     token_index = 0;
-    while (tokens[token_index] && 
-           !(tokens[token_index]->type == TK_WORD || 
-             tokens[token_index]->type == TK_SINGLE_QUOTE || 
+    while (tokens[token_index] &&
+           !(tokens[token_index]->type == TK_WORD ||
+             tokens[token_index]->type == TK_SINGLE_QUOTE ||
              tokens[token_index]->type == TK_DOUBLE_QUOTE))
         token_index++;
 
@@ -62,15 +62,15 @@ static char **create_expanded_args_fixed(t_command *cmd, t_token **tokens, t_env
     for (i = 0; cmd->args[i] && tokens[token_index]; i++)
     {
         // Skip non-argument tokens (redirections, etc.)
-        while (tokens[token_index] && 
-               !(tokens[token_index]->type == TK_WORD || 
-                 tokens[token_index]->type == TK_SINGLE_QUOTE || 
+        while (tokens[token_index] &&
+               !(tokens[token_index]->type == TK_WORD ||
+                 tokens[token_index]->type == TK_SINGLE_QUOTE ||
                  tokens[token_index]->type == TK_DOUBLE_QUOTE))
         {
             token_index++;
-            if (tokens[token_index] && 
-                (tokens[token_index]->type == TK_WORD || 
-                 tokens[token_index]->type == TK_SINGLE_QUOTE || 
+            if (tokens[token_index] &&
+                (tokens[token_index]->type == TK_WORD ||
+                 tokens[token_index]->type == TK_SINGLE_QUOTE ||
                  tokens[token_index]->type == TK_DOUBLE_QUOTE))
                 token_index++; // Skip the filename argument after redirection
         }
@@ -113,6 +113,18 @@ void expand_command_variables_fixed(t_command *cmd, t_token **tokens, t_env_var 
         expanded_args = create_expanded_args_fixed(cmd, tokens, env_vars, exit_status);
         if (expanded_args)
         {
+            // Free the original args array first (but not args[0] if it's cmd->name)
+            int i = 0;
+            while (cmd->args[i])
+            {
+                // Skip freeing args[0] if it's the same as cmd->name
+                if (i > 0 || cmd->args[i] != cmd->name)
+                {
+                    free(cmd->args[i]);
+                }
+                i++;
+            }
+            free(cmd->args);
             // Replace the args array
             cmd->args = expanded_args;
         }
