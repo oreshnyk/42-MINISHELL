@@ -120,6 +120,15 @@ void free_paths_array(char **paths);
 /* TODO: Add pipe function prototypes */
 int execute_piped_commands(t_command *cmds, t_env_var **env_vars);
 int setup_pipes(t_command *cmds);
+int exec_pipe_loop(t_command *cmds, t_env_var **env_vars, pid_t *pids, int cnt);
+void handle_child_pipes(int prev_pipe_read, int *pipefd, t_command *cur);
+void execute_command_in_child(t_command *cur, t_env_var **env_vars);
+int wait_for_all_children(pid_t *pids, int cmd_count);
+pid_t *allocate_pids(int cmd_count);
+int create_pipe_if_needed(t_command *cur, int *pipefd);
+int fork_process(void);
+void handle_parent_pipes(int prev_pipe_read, int *pipefd, t_command *cur);
+int get_new_prev_pipe_read(int *pipefd, t_command *cur);
 
 /* TODO: Add redirection function prototypes */
 int handle_redirections(t_command *cmd);
