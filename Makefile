@@ -35,7 +35,8 @@ EXEC_SRCS = $(SRC_DIR)/execution/exec.c \
             $(SRC_DIR)/execution/pipes_utils.c \
             $(SRC_DIR)/execution/pipes_exec.c \
             $(SRC_DIR)/execution/pipes_process.c \
-            $(SRC_DIR)/execution/redirections.c
+            $(SRC_DIR)/execution/redirections.c \
+            $(SRC_DIR)/execution/redirections_utils.c
 
 BUILTIN_SRCS = $(SRC_DIR)/builtins/cd.c \
                $(SRC_DIR)/builtins/echo.c \

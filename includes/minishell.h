@@ -135,6 +135,7 @@ int handle_redirections(t_command *cmd);
 int handle_input_redirection(t_command *cmd);
 int handle_output_redirection(t_command *cmd);
 int handle_heredoc(t_command *cmd);
+void handle_heredoc_loop(int *pipefd, char *delimiter);
 
 /* Builtins */
 int builtin_echo(t_command *cmd);
