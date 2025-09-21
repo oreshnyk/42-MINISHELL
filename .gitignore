@@ -50,3 +50,4 @@ tests/
 
 # IDE files
 *.idea/
+fix_norminette.sh
