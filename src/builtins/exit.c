@@ -102,12 +102,14 @@ int builtin_exit(t_command *cmd)
             ft_putstr_fd("minishell: exit: ", STDERR_FILENO);
             ft_putstr_fd(cmd->args[1], STDERR_FILENO);
             ft_putendl_fd(": numeric argument required", STDERR_FILENO);
-            exit(2);
+            g_last_exit_status = 2;
+            return (-1); // Signal to exit with code 2
         }
 
         exit_code = get_exit_code(cmd->args[1]);
     }
 
-    // Exit the shell
-    exit(exit_code);
+    // Signal to exit the shell with the specified code
+    g_last_exit_status = exit_code;
+    return (-1); // Special return value to indicate exit
 }

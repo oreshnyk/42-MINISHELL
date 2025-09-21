@@ -110,8 +110,9 @@ int execute_commands(t_command *cmds, t_env_var **env_vars)
     else
         result = execute_single_command_with_env(cmds, env_vars);
 
-    // Update global exit status
-    g_last_exit_status = result;
+    // Update global exit status (unless it's -1 which means exit was called)
+    if (result != -1)
+        g_last_exit_status = result;
 
     return (result);
 }
