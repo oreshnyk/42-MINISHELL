@@ -22,10 +22,17 @@ OBJ_DIR = obj
 # Source files organized by modules
 MAIN_SRCS = $(SRC_DIR)/main/main.c
 
-PARSER_SRCS = $(SRC_DIR)/parser/lexer.c \
-              $(SRC_DIR)/parser/parser.c \
+PARSER_SRCS = $(SRC_DIR)/parser/lexer_tokens.c \
+              $(SRC_DIR)/parser/lexer_redirect.c \
+              $(SRC_DIR)/parser/lexer_word.c \
+              $(SRC_DIR)/parser/lexer_quote.c \
+              $(SRC_DIR)/parser/lexer_free.c \
+              $(SRC_DIR)/parser/tokenizer.c \
               $(SRC_DIR)/parser/check_syntax.c \
-              $(SRC_DIR)/parser/tokenizer.c
+              $(SRC_DIR)/parser/parser_command.c \
+              $(SRC_DIR)/parser/parser_redirect.c \
+              $(SRC_DIR)/parser/parser_args.c \
+              $(SRC_DIR)/parser/parser.c
 
 EXEC_SRCS = $(SRC_DIR)/execution/exec.c \
             $(SRC_DIR)/execution/execution_helpers.c \
@@ -47,8 +54,13 @@ BUILTIN_SRCS = $(SRC_DIR)/builtins/cd.c \
                $(SRC_DIR)/builtins/pwd.c
 
 UTILS_SRCS = $(SRC_DIR)/utils/signals.c \
-             $(SRC_DIR)/utils/env_utils.c \
-             $(SRC_DIR)/utils/print_log_error.c
+             $(SRC_DIR)/utils/signal_restore.c \
+             $(SRC_DIR)/utils/env_init.c \
+             $(SRC_DIR)/utils/env_get_set.c \
+             $(SRC_DIR)/utils/env_unset_free.c \
+             $(SRC_DIR)/utils/env_array.c \
+             $(SRC_DIR)/utils/error_print.c \
+             $(SRC_DIR)/utils/error_utils.c
 
 EXPANSION_SRCS = $(SRC_DIR)/expansion/expansion.c \
                  $(SRC_DIR)/expansion/expansion_fixed.c

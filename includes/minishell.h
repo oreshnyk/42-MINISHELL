@@ -102,6 +102,15 @@ t_token *handle_word_token(char *input, int *i);
 t_token *handle_quote_token(char *input, int *i);
 void free_tokens(t_token **tokens);
 
+/* Parser helper functions */
+t_command *create_command(void);
+int fill_command_args(t_command *cmd, t_token **tokens, int start);
+void parse_redirect_in(t_command *cmd, t_token **tokens, int *i);
+void parse_heredoc(t_command *cmd, t_token **tokens, int *i);
+void parse_redirect_out(t_command *cmd, t_token **tokens, int *i);
+void parse_redirect_append(t_command *cmd, t_token **tokens, int *i);
+bool is_builtin_cmd(const char *name);
+
 /* TODO: Add execution function prototypes */
 int execute_commands(t_command *cmds, t_env_var **env_vars);
 int execute_single_command(t_command *cmd);
@@ -176,8 +185,6 @@ char **env_to_array(t_env_var *env);
 void free_env_array(char **env_array);
 
 /* TODO: Add error handling prototypes */
-// Utilities
-void free_tokens(t_token **tokens);
 // Print
 void print_error(const char *msg);
 void print_errno_error(const char *msg);
