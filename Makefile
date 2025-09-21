@@ -28,6 +28,9 @@ PARSER_SRCS = $(SRC_DIR)/parser/lexer.c \
               $(SRC_DIR)/parser/tokenizer.c
 
 EXEC_SRCS = $(SRC_DIR)/execution/exec.c \
+            $(SRC_DIR)/execution/execution_helpers.c \
+            $(SRC_DIR)/execution/execution_utils.c \
+            $(SRC_DIR)/execution/execution_builtins.c \
             $(SRC_DIR)/execution/pipes.c \
             $(SRC_DIR)/execution/redirections.c
 

@@ -110,6 +110,12 @@ int execute_builtin(t_command *cmd);
 int execute_builtin_with_env(t_command *cmd, t_env_var **env_vars);
 int execute_external(t_command *cmd, t_env_var *env_vars);
 char *find_command_path_with_env(char *cmd, t_env_var *env_vars);
+void handle_child_process(t_command *cmd, t_env_var **env_vars);
+int wait_for_child(pid_t pid);
+int exec_builtin_cmd(t_command *cmd, t_env_var **env_vars, t_env_var *env);
+int exec_path_and_env(char *cmd_path, t_command *cmd, char **env_array);
+char *search_in_paths(char **paths, char *cmd);
+void free_paths_array(char **paths);
 
 /* TODO: Add pipe function prototypes */
 int execute_piped_commands(t_command *cmds, t_env_var **env_vars);
