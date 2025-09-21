@@ -6,7 +6,7 @@
 /*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
+/*   Updated: 2025/09/21 21:04:10 by frubio-i         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,14 +104,14 @@ t_token **tokenize(char *input);
 t_command *parse_commands(t_token **tokens);
 bool check_syntax_errors(t_token **tokens);
 
-/* Lexer - basic functions */
+/* Lexer */
 int count_tokens(char *input);
 t_token *create_redirect_token(char *input, int *i, int len, t_tkntype type);
 t_token *handle_word_token(char *input, int *i);
 t_token *handle_quote_token(char *input, int *i);
 void free_tokens(t_token **tokens);
 
-/* Parser helper functions */
+/* Parser helpers */
 t_command *create_command(void);
 int fill_command_args(t_command *cmd, t_token **tokens, int start);
 void parse_redirect_in(t_command *cmd, t_token **tokens, int *i);
@@ -120,7 +120,7 @@ void parse_redirect_out(t_command *cmd, t_token **tokens, int *i);
 void parse_redirect_append(t_command *cmd, t_token **tokens, int *i);
 bool is_builtin_cmd(const char *name);
 
-/* TODO: Add execution function prototypes */
+/* Execution */
 int execute_commands(t_command *cmds, t_env_var **env_vars);
 int execute_single_command(t_command *cmd);
 int execute_single_command_with_env(t_command *cmd, t_env_var **env_vars);
@@ -135,7 +135,7 @@ int exec_path_and_env(char *cmd_path, t_command *cmd, char **env_array);
 char *search_in_paths(char **paths, char *cmd);
 void free_paths_array(char **paths);
 
-/* TODO: Add pipe function prototypes */
+/* Pipes */
 int execute_piped_commands(t_command *cmds, t_env_var **env_vars);
 int setup_pipes(t_command *cmds);
 int exec_pipe_loop(t_command *cmds, t_env_var **env_vars, pid_t *pids, int cnt);
@@ -148,7 +148,7 @@ int fork_process(void);
 void handle_parent_pipes(int prev_pipe_read, int *pipefd, t_command *cur);
 int get_new_prev_pipe_read(int *pipefd, t_command *cur);
 
-/* TODO: Add redirection function prototypes */
+/* Redirections */
 int handle_redirections(t_command *cmd);
 int handle_input_redirection(t_command *cmd);
 int handle_output_redirection(t_command *cmd);
@@ -163,9 +163,8 @@ int builtin_export(t_command *cmd, t_env_var **env_vars);
 int builtin_unset(t_command *cmd, t_env_var **env_vars);
 int builtin_env(t_command *cmd, t_env_var *env_vars);
 int builtin_exit(t_command *cmd);
-/* TODO: Add other builtin function prototypes */
 
-/* Variable expansion */
+/* Variable Expansion */
 extern int g_last_exit_status;
 char *expand_env_value(const char *var_name, t_env_var *env_vars);
 char *get_exit_status_value(int exit_status);
@@ -202,7 +201,6 @@ void free_env(t_env_var *env);
 char **env_to_array(t_env_var *env);
 void free_env_array(char **env_array);
 
-/* TODO: Add error handling prototypes */
 // Print
 void print_error(const char *msg);
 void print_errno_error(const char *msg);
