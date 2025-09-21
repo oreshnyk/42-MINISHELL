@@ -14,18 +14,6 @@
 
 int	g_last_exit_status = 0;
 
-static void	expand_all_commands(t_command *cmds, t_env_var *env_vars)
-{
-	t_command	*current;
-
-	current = cmds;
-	while (current)
-	{
-		expand_command_variables(current, env_vars, g_last_exit_status);
-		current = current->next;
-	}
-}
-
 int	execute_commands(t_command *cmds, t_env_var **env_vars)
 {
 	int			result;
@@ -36,8 +24,10 @@ int	execute_commands(t_command *cmds, t_env_var **env_vars)
 	current = cmds;
 	while (current)
 	{
-		expand_command_variables(current, env_vars ? *env_vars : NULL,
-			g_last_exit_status);
+		if (env_vars)
+			expand_command_variables(current, *env_vars, g_last_exit_status);
+		else
+			expand_command_variables(current, NULL, g_last_exit_status);
 		current = current->next;
 	}
 	if (cmds->next)
