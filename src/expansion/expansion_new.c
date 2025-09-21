@@ -3,313 +3,65 @@
 /*                                                        :::      ::::::::   */
 /*   expansion_new.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: olreshet <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: frubio-i <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/09/14 10:58:00 by olreshet          #+#    #+#             */
-/*   Updated: 2025/09/14 11:32:50 by olreshet         ###   ########.fr       */
+/*   Created: 2025/09/21 20:41:43 by frubio-i          #+#    #+#             */
+/*   Updated: 2025/09/21 20:41:47 by frubio-i         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
-/* Global variable to track last exit status */
-int g_last_exit_status = 0;
-
-/* Helper function to append string to result */
-static void append_to_result(char **result, int *pos, int *capacity, const char *str)
+static char	*get_expanded_arg(t_command *cmd, int i, t_env_var *env_vars,
+			int exit_status)
 {
-    int len;
-    int i;
+	char	*expanded;
 
-    if (!str)
-        return;
-
-    len = ft_strlen(str);
-
-    // Reallocate if needed
-    while (*pos + len >= *capacity)
-    {
-        *capacity *= 2;
-        *result = realloc(*result, *capacity);
-        if (!*result)
-            return;
-    }
-
-    // Copy string
-    i = 0;
-    while (str[i])
-    {
-        (*result)[*pos] = str[i];
-        (*pos)++;
-        i++;
-    }
+	if (cmd->arg_types)
+		expanded = expand_token_variable(cmd->args[i],
+				cmd->arg_types[i], env_vars, exit_status);
+	else if (ft_strchr(cmd->args[i], '$'))
+		expanded = expand_variables_in_arg(cmd->args[i],
+				env_vars, exit_status);
+	else
+		expanded = ft_strdup(cmd->args[i]);
+	if (expanded)
+		return (expanded);
+	else
+		return (ft_strdup(cmd->args[i]));
 }
 
-/**
- * Expand environment variable
- */
-char *expand_env_var(const char *var_name)
+char	**create_expanded_args(t_command *cmd, t_env_var *env_vars,
+			int exit_status)
 {
-    char *value;
+	char	**new_args;
+	int		i;
 
-    if (!var_name || !var_name[0])
-        return (ft_strdup(""));
-
-    value = getenv(var_name);
-    if (value)
-        return (ft_strdup(value));
-
-    return (ft_strdup(""));
+	if (!cmd || !cmd->args)
+		return (NULL);
+	new_args = malloc(sizeof(char *) * 64);
+	if (!new_args)
+		return (NULL);
+	i = 0;
+	while (cmd->args[i])
+	{
+		new_args[i] = get_expanded_arg(cmd, i, env_vars, exit_status);
+		i++;
+	}
+	new_args[i] = NULL;
+	return (new_args);
 }
 
-/**
- * Expand $? (last exit status)
- */
-char *expand_exit_status(void)
+void	free_old_args(t_command *cmd)
 {
-    return (ft_itoa(g_last_exit_status));
-}
+	int	i;
 
-/**
- * Check if character can be part of variable name
- */
-static int is_var_char(char c)
-{
-    return (ft_isalnum(c) || c == '_');
-}
-
-/**
- * Get variable name length starting from position
- */
-static int get_var_name_len(const char *str, int pos)
-{
-    int len = 0;
-
-    if (str[pos] == '?')
-        return (1);
-
-    if (!ft_isalpha(str[pos]) && str[pos] != '_')
-        return (0);
-
-    while (str[pos + len] && is_var_char(str[pos + len]))
-        len++;
-
-    return (len);
-}
-
-/**
- * Extract variable name from string
- */
-static char *extract_var_name(const char *str, int start, int len)
-{
-    char *name;
-    int i;
-
-    name = malloc(len + 1);
-    if (!name)
-        return (NULL);
-
-    i = 0;
-    while (i < len)
-    {
-        name[i] = str[start + i];
-        i++;
-    }
-    name[i] = '\0';
-
-    return (name);
-}
-
-/**
- * Expand variables in string (handles quotes properly)
- */
-char *expand_variables(const char *str)
-{
-    char *result;
-    int capacity = ft_strlen(str) * 2 + 100;
-    int pos = 0;
-    int i = 0;
-    int in_single_quotes = 0;
-
-    if (!str)
-        return (NULL);
-
-    result = malloc(capacity);
-    if (!result)
-        return (NULL);
-
-    while (str[i])
-    {
-        if (str[i] == '\'' && !in_single_quotes)
-        {
-            // Start single quotes - no expansion inside
-            in_single_quotes = 1;
-            result[pos++] = str[i++];
-        }
-        else if (str[i] == '\'' && in_single_quotes)
-        {
-            // End single quotes
-            in_single_quotes = 0;
-            result[pos++] = str[i++];
-        }
-        else if (str[i] == '"')
-        {
-            // Double quotes - skip quote but continue expansion
-            i++;
-            while (str[i] && str[i] != '"')
-            {
-                if (str[i] == '$' && str[i + 1] && !in_single_quotes)
-                {
-                    int var_len = get_var_name_len(str, i + 1);
-                    if (var_len > 0)
-                    {
-                        char *var_name = extract_var_name(str, i + 1, var_len);
-                        if (var_name)
-                        {
-                            char *var_value;
-                            if (ft_strncmp(var_name, "?", 2) == 0)
-                                var_value = expand_exit_status();
-                            else
-                                var_value = expand_env_var(var_name);
-
-                            if (var_value)
-                            {
-                                append_to_result(&result, &pos, &capacity, var_value);
-                                free(var_value);
-                            }
-                            free(var_name);
-                            i += var_len + 1;
-                        }
-                        else
-                        {
-                            result[pos++] = str[i++];
-                        }
-                    }
-                    else
-                    {
-                        result[pos++] = str[i++];
-                    }
-                }
-                else
-                {
-                    result[pos++] = str[i++];
-                }
-            }
-            if (str[i] == '"')
-                i++; // Skip closing quote
-        }
-        else if (str[i] == '$' && str[i + 1] && !in_single_quotes)
-        {
-            // Variable expansion outside quotes
-            int var_len = get_var_name_len(str, i + 1);
-            if (var_len > 0)
-            {
-                char *var_name = extract_var_name(str, i + 1, var_len);
-                if (var_name)
-                {
-                    char *var_value;
-                    if (ft_strncmp(var_name, "?", 2) == 0)
-                        var_value = expand_exit_status();
-                    else
-                        var_value = expand_env_var(var_name);
-
-                    if (var_value)
-                    {
-                        append_to_result(&result, &pos, &capacity, var_value);
-                        free(var_value);
-                    }
-                    free(var_name);
-                    i += var_len + 1;
-                }
-                else
-                {
-                    result[pos++] = str[i++];
-                }
-            }
-            else
-            {
-                result[pos++] = str[i++];
-            }
-        }
-        else
-        {
-            // Regular character
-            result[pos++] = str[i++];
-        }
-    }
-
-    result[pos] = '\0';
-    return (result);
-}
-
-/**
- * Process quotes (legacy function for compatibility)
- */
-char *process_quotes(const char *str)
-{
-    return (expand_variables(str));
-}
-
-/**
- * Expand variables in command structure
- */
-t_command *expand_command_variables(t_command *cmd)
-{
-    int i;
-    char *expanded;
-
-    if (!cmd)
-        return (NULL);
-
-    // Expand command name
-    if (cmd->name)
-    {
-        expanded = expand_variables(cmd->name);
-        if (expanded)
-        {
-            free(cmd->name);
-            cmd->name = expanded;
-        }
-    }
-
-    // Expand arguments
-    i = 0;
-    while (cmd->args && cmd->args[i])
-    {
-        expanded = expand_variables(cmd->args[i]);
-        if (expanded)
-        {
-            free(cmd->args[i]);
-            cmd->args[i] = expanded;
-        }
-        i++;
-    }
-
-    // Expand input file
-    if (cmd->infile)
-    {
-        expanded = expand_variables(cmd->infile);
-        if (expanded)
-        {
-            free(cmd->infile);
-            cmd->infile = expanded;
-        }
-    }
-
-    // Expand output file
-    if (cmd->outfile)
-    {
-        expanded = expand_variables(cmd->outfile);
-        if (expanded)
-        {
-            free(cmd->outfile);
-            cmd->outfile = expanded;
-        }
-    }
-
-    // Recursively expand next command in pipe
-    if (cmd->next)
-        cmd->next = expand_command_variables(cmd->next);
-
-    return (cmd);
+	i = 0;
+	while (cmd->args[i])
+	{
+		if (i > 0 || cmd->args[i] != cmd->name)
+			free(cmd->args[i]);
+		i++;
+	}
+	free(cmd->args);
 }
