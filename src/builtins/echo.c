@@ -6,7 +6,7 @@
 /*   By: frubio-i <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 20:43:56 by frubio-i          #+#    #+#             */
-/*   Updated: 2025/09/21 21:05:47 by frubio-i         ###   ########.fr       */
+/*   Updated: 2025/09/22 00:42:38 by frubio-i         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,18 +14,18 @@
 
 static int	check_n_flag(char *arg)
 {
-    int i;
+	int	i;
 
-    if (!arg || arg[0] != '-')
-        return (0);
-    i = 1;
-    while (arg[i])
-    {
-        if (arg[i] != 'n')
-            return (0);
-        i++;
-    }
-    return (1);
+	if (!arg || arg[0] != '-')
+		return (0);
+	i = 1;
+	while (arg[i])
+	{
+		if (arg[i] != 'n')
+			return (0);
+		i++;
+	}
+	return (1);
 }
 
 int	builtin_echo(t_command *cmd)

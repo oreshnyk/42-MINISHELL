@@ -6,7 +6,7 @@
 #    By: olreshet <marvin@42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/08/09 20:19:39 by olreshet          #+#    #+#              #
-#    Updated: 2025/09/14 11:32:49 by olreshet         ###   ########.fr        #
+#    Updated: 2025/09/22 00:43:58 by frubio-i         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -118,7 +118,7 @@ $(LIBFT_DIR)/libft.a:
 	@$(MAKE) -C $(LIBFT_DIR)
 
 # Link the program
-$(NAME): $(LIBFT_DIR)/libft.a $(OBJS)
+$(NAME): $(LIBFT_DIR)/libft.a $(OBJS) Makefile includes/minishell.h
 	@echo "$(GREEN)Linking $(NAME)...$(RESET)"
 	@$(CC) $(CFLAGS) $(OBJS) $(LIBS) -o $(NAME)
 	@echo "$(GREEN)$(NAME) compiled successfully!$(RESET)"
