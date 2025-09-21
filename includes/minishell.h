@@ -90,6 +90,15 @@ typedef struct s_token
 /* Main */
 int main(int argc, char **argv, char **envp);
 
+/* Shell functions */
+int init_shell_environment(t_env_var **env_vars, char **envp);
+int run_shell_loop(t_env_var **env_vars);
+int process_user_input(char *input, t_env_var **env_vars);
+int process_input_tokens(t_token **tokens, t_env_var **env_vars);
+void free_command(t_command *cmd);
+void free_command_list(t_command *cmds);
+void cleanup_shell_session(char *input, t_token **tokens);
+
 /* Parser */
 t_token **tokenize(char *input);
 t_command *parse_commands(t_token **tokens);
